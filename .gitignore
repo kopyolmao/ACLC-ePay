@@ -8,5 +8,3 @@ obj/
 *.ldf
 *.log
 appsettings.Development.json
-.env
-.env.*
