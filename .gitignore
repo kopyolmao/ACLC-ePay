@@ -1,0 +1,12 @@
+node_modules/
+dist/
+bin/
+obj/
+.vs/
+*.user
+*.mdf
+*.ldf
+*.log
+appsettings.Development.json
+.env
+.env.*
