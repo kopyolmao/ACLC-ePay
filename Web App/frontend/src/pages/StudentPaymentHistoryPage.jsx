@@ -133,16 +133,12 @@ function StudentPaymentHistoryPage() {
               <div className="flex-1">
                 <div className="grid grid-cols-2 gap-6">
                   <div>
-                    <p className="text-blue-100 text-sm mb-1">Student ID</p>
+                    <p className="text-blue-100 text-sm mb-1">USN</p>
                     <p className="text-2xl font-bold">{student.studentNumber}</p>
                   </div>
                   <div>
                     <p className="text-blue-100 text-sm mb-1">Name</p>
                     <p className="text-2xl font-bold">{student.fullName}</p>
-                  </div>
-                  <div>
-                    <p className="text-blue-100 text-sm mb-1">Email</p>
-                    <p className="text-lg">{student.email}</p>
                   </div>
                   <div>
                     <p className="text-blue-100 text-sm mb-1">Course</p>

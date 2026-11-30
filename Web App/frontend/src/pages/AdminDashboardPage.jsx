@@ -198,31 +198,31 @@ function AdminDashboardPage() {
             <div className="grid grid-cols-2 gap-4">
               <button
                 onClick={() => navigate('/admin/payments')}
-                className="p-4 border-2 border-blue-200 rounded-xl hover:bg-blue-50 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-md"
+                className="p-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl shadow-md hover:from-blue-600 hover:to-blue-700 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-lg"
               >
-                <div className="text-blue-600 font-semibold">View All Payments</div>
-                <div className="text-sm text-gray-600 mt-1">Manage and filter payments</div>
+                <div className="font-semibold">View All Payments</div>
+                <div className="text-sm text-blue-100 mt-1">Manage and filter payments</div>
               </button>
               <button
                 onClick={() => navigate('/admin/students')}
-                className="p-4 border-2 border-green-200 rounded-xl hover:bg-green-50 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-md"
+                className="p-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl shadow-md hover:from-green-600 hover:to-emerald-700 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-lg"
               >
-                <div className="text-green-600 font-semibold">View All Students</div>
-                <div className="text-sm text-gray-600 mt-1">Student management</div>
+                <div className="font-semibold">View All Students</div>
+                <div className="text-sm text-green-100 mt-1">Student management</div>
               </button>
               <button
                 onClick={() => navigate('/admin/fees')}
-                className="p-4 border-2 border-purple-200 rounded-xl hover:bg-purple-50 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-md"
+                className="p-4 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-xl shadow-md hover:from-purple-600 hover:to-indigo-700 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-lg"
               >
-                <div className="text-purple-600 font-semibold">Fee Management</div>
-                <div className="text-sm text-gray-600 mt-1">Create and manage fees</div>
+                <div className="font-semibold">Fee Management</div>
+                <div className="text-sm text-purple-100 mt-1">Create and manage fees</div>
               </button>
               <button
                 onClick={() => window.location.reload()}
-                className="p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-md"
+                className="p-4 bg-gradient-to-r from-slate-500 to-slate-700 text-white rounded-xl shadow-md hover:from-slate-600 hover:to-slate-800 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-lg"
               >
-                <div className="text-gray-600 font-semibold">Refresh Data</div>
-                <div className="text-sm text-gray-600 mt-1">Reload dashboard statistics</div>
+                <div className="font-semibold">Refresh Data</div>
+                <div className="text-sm text-slate-200 mt-1">Reload dashboard statistics</div>
               </button>
             </div>
           </div>
@@ -238,7 +238,7 @@ function AdminDashboardPage() {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student Number</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">USN</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
@@ -313,7 +313,7 @@ function AdminDashboardPage() {
                   <p className="text-lg font-semibold text-gray-900">{selectedPayment.studentName}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Student Number</p>
+                  <p className="text-sm text-gray-600 mb-1">USN</p>
                   <p className="text-lg font-semibold text-gray-900">{selectedPayment.studentNumber}</p>
                 </div>
               </div>

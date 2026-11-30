@@ -1,12 +1,18 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { authService } from '../services/api';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function AdminSidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const user = authService.getCurrentUser();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [now, setNow] = useState(new Date());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   const handleLogout = () => {
     authService.logout();
@@ -113,6 +119,14 @@ function AdminSidebar() {
             <p className="text-sm font-bold text-white truncate">{user.fullName || 'Admin'}</p>
             <p className="text-xs text-slate-400 truncate">Administrator</p>
           </div>
+        </div>
+        <div className="mt-3 bg-slate-800/50 rounded-xl px-3 py-2 border border-slate-700/50 text-center">
+          <p className="text-[11px] text-slate-400">
+            {now.toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila' })}
+          </p>
+          <p className="text-sm font-semibold text-white">
+            {now.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Manila' })}
+          </p>
         </div>
       </div>
 

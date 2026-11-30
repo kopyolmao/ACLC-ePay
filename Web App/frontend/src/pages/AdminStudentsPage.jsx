@@ -590,8 +590,7 @@ function AdminStudentsPage() {
                           </div>
                           <div className="min-w-0">
                             <div className="text-sm font-bold text-gray-900 truncate">{student.fullName}</div>
-                            <div className="text-xs text-blue-600 font-semibold">{student.studentNumber}</div>
-                            <div className="text-xs text-gray-500 truncate">{student.email}</div>
+                            <div className="text-xs text-blue-600 font-semibold">USN: {student.studentNumber}</div>
                           </div>
                         </div>
                       </td>
@@ -757,8 +756,8 @@ function AdminStudentsPage() {
                 <h3 className="text-xl font-bold text-gray-900 mb-4">Student Information</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-gray-50 p-4 rounded-xl">
-                    <p className="text-sm text-gray-600 mb-1">Email Address</p>
-                    <p className="text-lg font-semibold text-gray-900">{selectedStudent.email}</p>
+                    <p className="text-sm text-gray-600 mb-1">USN</p>
+                    <p className="text-lg font-semibold text-gray-900">{selectedStudent.studentNumber}</p>
                   </div>
                   <div className="bg-gray-50 p-4 rounded-xl">
                     <p className="text-sm text-gray-600 mb-1">Role</p>
@@ -1041,7 +1040,7 @@ function AdminStudentsPage() {
                 <table className="w-full border-collapse">
                   <thead className="bg-gray-100">
                     <tr>
-                      <th className="border px-4 py-2 text-left">Student Number</th>
+                      <th className="border px-4 py-2 text-left">USN</th>
                       <th className="border px-4 py-2 text-left">Full Name</th>
                       <th className="border px-4 py-2 text-left">Email</th>
                       <th className="border px-4 py-2 text-left">Course</th>
@@ -1142,7 +1141,7 @@ function AdminStudentsPage() {
                   </h3>
                   <div className="grid grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">Student Number *</label>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">USN *</label>
                       <input
                         type="text"
                         value={addForm.studentNumber}

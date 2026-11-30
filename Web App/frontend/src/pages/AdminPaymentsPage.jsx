@@ -265,7 +265,7 @@ function AdminPaymentsPage() {
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Student</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Student #</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">USN</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
@@ -410,7 +410,7 @@ function AdminPaymentsPage() {
                   <p className="text-lg font-semibold text-gray-900">{selectedPayment.studentName}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Student Number</p>
+                  <p className="text-sm text-gray-600 mb-1">USN</p>
                   <p className="text-lg font-semibold text-gray-900">{selectedPayment.studentNumber}</p>
                 </div>
               </div>

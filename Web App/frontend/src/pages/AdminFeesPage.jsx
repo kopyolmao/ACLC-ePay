@@ -418,7 +418,7 @@ export default function AdminFeesPage() {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Name or Student #"
+                placeholder="Name or USN"
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
@@ -510,7 +510,7 @@ export default function AdminFeesPage() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div>
                           <p className="text-sm font-bold text-gray-900">{fee.studentName}</p>
-                          <p className="text-xs text-blue-600 font-semibold">{fee.studentNumber}</p>
+                          <p className="text-xs text-blue-600 font-semibold">USN: {fee.studentNumber}</p>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">{fee.feeType}</td>
@@ -768,7 +768,7 @@ export default function AdminFeesPage() {
                 <table className="w-full border-collapse">
                   <thead className="bg-gray-100">
                     <tr>
-                      <th className="border px-4 py-2 text-left">Student #</th>
+                      <th className="border px-4 py-2 text-left">USN</th>
                       <th className="border px-4 py-2 text-left">Fee Type</th>
                       <th className="border px-4 py-2 text-left">Semester</th>
                       <th className="border px-4 py-2 text-right">Total</th>

@@ -3,7 +3,7 @@
 ## Structure
 
 - `Web App/` — Web application (frontend + backend).
-- `Mobile App/` — Mobile application (placeholder).
+- `Mobile App/` — Expo (React Native) client for the same backend.
 
 ## Run Web App
 
