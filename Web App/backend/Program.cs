@@ -153,17 +153,9 @@ using (var scope = app.Services.CreateScope())
             StudentNumber = "ADMIN001",
             FullName = "System Administrator",
             Email = adminEmail,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@12345"),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin123"),
             Role = "Admin"
         });
-        await db.SaveChangesAsync();
-    }
-    else
-    {
-        admin.Email = adminEmail;
-        admin.PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@12345");
-        admin.Role = "Admin";
-        admin.MustChangePassword = false;
         await db.SaveChangesAsync();
     }
 }
