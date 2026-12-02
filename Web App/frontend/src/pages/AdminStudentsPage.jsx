@@ -16,6 +16,8 @@ function AdminStudentsPage() {
   const [courseFilter, setCourseFilter] = useState('');
   const [yearLevelFilter, setYearLevelFilter] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState('');
+  const [balanceFilter, setBalanceFilter] = useState('');
   const [sortBy, setSortBy] = useState('createdAt');
   const [sortOrder, setSortOrder] = useState('desc');
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -51,7 +53,38 @@ function AdminStudentsPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, courseFilter, yearLevelFilter, roleFilter]);
+  }, [searchTerm, courseFilter, yearLevelFilter, roleFilter, paymentStatusFilter, balanceFilter]);
+
+  useEffect(() => {
+    let filtered = [...students];
+
+    if (paymentStatusFilter) {
+      filtered = filtered.filter((student) => {
+        const totalFees = student.totalFees || 0;
+        const totalPaid = student.totalPaid || 0;
+
+        if (paymentStatusFilter === 'Paid') return totalFees > 0 && totalPaid >= totalFees;
+        if (paymentStatusFilter === 'Partial') return totalFees > 0 && totalPaid > 0 && totalPaid < totalFees;
+        if (paymentStatusFilter === 'Unpaid') return totalFees > 0 && totalPaid <= 0;
+        return true;
+      });
+    }
+
+    if (balanceFilter) {
+      filtered = filtered.filter((student) => {
+        const totalFees = student.totalFees || 0;
+        const balance = Math.max(0, totalFees - (student.totalPaid || 0));
+        if (totalFees <= 0) return false;
+
+        if (balanceFilter === 'over50000') return balance > 50000;
+        if (balanceFilter === '10000to50000') return balance >= 10000 && balance <= 50000;
+        if (balanceFilter === 'under10000') return balance < 10000;
+        return true;
+      });
+    }
+
+    setFilteredStudents(filtered);
+  }, [students, paymentStatusFilter, balanceFilter]);
 
   const fetchStudents = async () => {
     try {
@@ -68,7 +101,6 @@ function AdminStudentsPage() {
         headers: { Authorization: `Bearer ${token}` }
       });
       setStudents(response.data);
-      setFilteredStudents(response.data);
       setLoading(false);
     } catch (err) {
       console.error('Failed to fetch students', err);
@@ -203,6 +235,8 @@ function AdminStudentsPage() {
     setCourseFilter('');
     setYearLevelFilter('');
     setRoleFilter('');
+    setPaymentStatusFilter('');
+    setBalanceFilter('');
     setSortBy('createdAt');
     setSortOrder('desc');
   };
@@ -507,19 +541,17 @@ function AdminStudentsPage() {
         <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-gray-900">Filters</h3>
-            {(courseFilter || yearLevelFilter) && (
-              <button
-                onClick={clearFilters}
-                className="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-                Clear Filters
-              </button>
-            )}
+            <button
+              onClick={clearFilters}
+              className="text-sm text-gray-700 hover:text-blue-700 font-medium flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-all duration-200"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Reset
+            </button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Course Filter */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-3">Course</label>
@@ -546,6 +578,34 @@ function AdminStudentsPage() {
                 {uniqueYearLevels.map((yearLevel) => (
                   <option key={yearLevel} value={yearLevel}>{yearLevel}</option>
                 ))}
+              </select>
+            </div>
+            {/* Payment Status Filter */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-3">Payment Status</label>
+              <select
+                value={paymentStatusFilter}
+                onChange={(e) => setPaymentStatusFilter(e.target.value)}
+                className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all duration-200 text-gray-700 font-medium"
+              >
+                <option value="">All Statuses</option>
+                <option value="Paid">Paid</option>
+                <option value="Partial">Partial Balance</option>
+                <option value="Unpaid">Unpaid</option>
+              </select>
+            </div>
+            {/* Tuition Balance Filter */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-3">Tuition Balance</label>
+              <select
+                value={balanceFilter}
+                onChange={(e) => setBalanceFilter(e.target.value)}
+                className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all duration-200 text-gray-700 font-medium"
+              >
+                <option value="">All Balances</option>
+                <option value="over50000">Over ₱50,000</option>
+                <option value="10000to50000">₱10,000 - ₱50,000</option>
+                <option value="under10000">Under ₱10,000</option>
               </select>
             </div>
           </div>

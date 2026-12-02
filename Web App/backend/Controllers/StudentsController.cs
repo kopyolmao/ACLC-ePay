@@ -79,7 +79,8 @@ public class StudentsController : ControllerBase
                 s.CreatedAt,
                 TuitionRecords = s.FeeStructures.Count,
                 PaidPayments = s.Payments.Count(p => p.Status == "Success"),
-                TotalPaid = s.Payments.Where(p => p.Status == "Success").Sum(p => p.Amount)
+                TotalPaid = s.Payments.Where(p => p.Status == "Success").Sum(p => p.Amount),
+                TotalFees = s.FeeStructures.Sum(f => f.TotalAmount)
             })
             .ToListAsync();
 
