@@ -125,12 +125,6 @@ function DashboardPage() {
               >
                 Take the tour
               </button>
-              <button
-                onClick={() => navigate('/balance')}
-                className="px-4 py-2 rounded-xl bg-[#14225A] text-white font-semibold hover:bg-[#0F1B47]"
-              >
-                My Balance
-              </button>
             </div>
           </div>
         </div>
