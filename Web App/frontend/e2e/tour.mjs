@@ -39,6 +39,7 @@ const dialog = page.getByRole('dialog');
 const tooltip = page.getByTestId('tour-tooltip');
 await dialog.waitFor({ state: 'visible', timeout: 8000 });
 check('tour opens on first dashboard visit', await dialog.count() === 1);
+check('mascot appears with the tour', await page.getByRole('button', { name: 'Boop the ePay tour guide' }).count() === 1);
 check('tour starts at step 1', /step 1 of 4/i.test(await tooltip.innerText()));
 check('tour highlights the balance', await page.locator('[data-tour="balance"]').count() === 1);
 
@@ -52,6 +53,7 @@ for (let i = 0; i < 4; i++) {
   await page.waitForTimeout(300);
 }
 check('tour closes after finish', await dialog.count() === 0);
+check('mascot disappears with the tour', await page.getByRole('button', { name: 'Boop the ePay tour guide' }).count() === 0);
 check('tour completion persists', await page.evaluate(() => localStorage.getItem('ecashierTourDone')) === 'true');
 
 await page.reload({ waitUntil: 'networkidle' });
