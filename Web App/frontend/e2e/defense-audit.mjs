@@ -32,6 +32,7 @@ async function makeContext(role, id) {
     localStorage.setItem('token', t);
     localStorage.setItem('studentId', String(id));
     localStorage.setItem('role', role);
+    localStorage.setItem('ecashierTourDone', 'true');
     localStorage.setItem('fullName', role === 'Admin' ? 'System Administrator' : 'Test Student');
     localStorage.setItem('studentNumber', role === 'Admin' ? 'ADMIN001' : 'STU001');
   }, { t: token(role, id), id, role });

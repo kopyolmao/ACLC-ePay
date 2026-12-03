@@ -30,6 +30,7 @@ await ctx.addInitScript(({ admin, student }) => {
     localStorage.setItem('token', admin);
     localStorage.setItem('studentId', '1');
     localStorage.setItem('role', 'Admin');
+    localStorage.setItem('ecashierTourDone', 'true');
     localStorage.setItem('fullName', 'System Administrator');
   }
   window.__adminToken = admin;

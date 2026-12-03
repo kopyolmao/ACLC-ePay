@@ -35,6 +35,7 @@ const login = async (role, id) => {
     localStorage.setItem('token', data.token);
     localStorage.setItem('studentId', String(data.id));
     localStorage.setItem('role', data.role);
+    localStorage.setItem('ecashierTourDone', 'true');
   }, { token: token(role, id), id, role });
 };
 

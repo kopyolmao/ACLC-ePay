@@ -21,9 +21,10 @@
 
 ## Five-minute demo flow
 
-### 1. Student — Dashboard and Balance
-- Log in as the student.
-- Point out **Total Assessment / Total Paid / Outstanding Balance**. They now add up and use two decimals.
+### 1. Student — Dashboard and tour
+- Log in as the student. The dashboard opens directly on the only two things that matter: **Outstanding Balance** and the **next action**.
+- If the one-time tour appears, let it run through the four steps. If it has already been dismissed, click **Take the tour** to replay it.
+- Point out **Next steps** (assessment → settle balance → receipt) and the three most recent payments below.
 - Open **My Balance** and walk through one fee: assessment, paid, balance, progress, payment periods, due date.
 
 ### 2. Student — Payment History and Receipt

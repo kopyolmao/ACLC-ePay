@@ -58,6 +58,7 @@ for (const [name, route, who] of routes) {
       localStorage.setItem('studentNumber', data.number);
       localStorage.setItem('fullName', data.name);
       localStorage.setItem('role', data.role);
+      localStorage.setItem('ecashierTourDone', 'true');
     }, { token: users[who].token, id: who === 'admin' ? 1 : 2, number: who === 'admin' ? 'ADMIN001' : 'STU001', name: who === 'admin' ? 'System Administrator' : 'Student', role: who === 'admin' ? 'Admin' : 'Student' });
   } else {
     await page.evaluate(() => localStorage.clear());

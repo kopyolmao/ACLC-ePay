@@ -1,223 +1,282 @@
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
-import { authService, feeService } from '../services/api';
+import { authService, feeService, paymentService } from '../services/api';
 import { formatAmount } from '../utils/formatAmount';
+import { formatPaymentDescription } from '../utils/formatPaymentDescription';
+import OnboardingTour from '../components/OnboardingTour';
+
+const formatDate = (value) => new Date(value).toLocaleDateString('en-PH', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric'
+});
+
+const statusClass = (status) => {
+  switch (status) {
+    case 'Success': return 'bg-green-100 text-green-800';
+    case 'Pending': return 'bg-yellow-100 text-yellow-800';
+    case 'Failed': return 'bg-red-100 text-red-800';
+    default: return 'bg-gray-100 text-gray-700';
+  }
+};
 
 function DashboardPage() {
   const navigate = useNavigate();
   const user = authService.getCurrentUser();
-  const [stats, setStats] = useState({ totalDue: 0, totalPaid: 0, totalBalance: 0 });
+  const [stats, setStats] = useState({ totalDue: 0, totalPaid: 0, totalBalance: 0, fees: [] });
+  const [payments, setPayments] = useState([]);
+  const [showTour, setShowTour] = useState(false);
 
   useEffect(() => {
     if (user.role?.toLowerCase() === 'admin') {
       navigate('/admin/dashboard');
+      return;
     }
-    loadStats();
+    loadData();
   }, [user.role, navigate]);
 
-  const loadStats = async () => {
+  useEffect(() => {
+    if (user.role?.toLowerCase() === 'admin') return undefined;
+    if (localStorage.getItem('ecashierTourDone') === 'true') return undefined;
+    const timer = setTimeout(() => setShowTour(true), 900);
+    return () => clearTimeout(timer);
+  }, [user.role]);
+
+  const loadData = async () => {
     try {
-      const data = await feeService.getMyBalance();
+      const [balance, history] = await Promise.all([
+        feeService.getMyBalance(),
+        paymentService.getHistory().catch(() => [])
+      ]);
       setStats({
-        totalDue: data.totalDue || 0,
-        totalPaid: data.totalPaid || 0,
-        totalBalance: data.totalBalance || 0
+        totalDue: balance.totalDue || 0,
+        totalPaid: balance.totalPaid || 0,
+        totalBalance: balance.totalBalance || 0,
+        fees: balance.fees || []
       });
+      setPayments(history || []);
     } catch (error) {
-      console.error('Failed to load stats:', error);
+      console.error('Failed to load dashboard:', error);
     }
   };
 
-  const handleLogout = () => {
-    authService.logout();
-    navigate('/login');
-  };
+  const closeTour = useCallback(() => {
+    localStorage.setItem('ecashierTourDone', 'true');
+    setShowTour(false);
+  }, []);
 
   if (user.role?.toLowerCase() === 'admin') {
     return null;
   }
 
+  const firstName = user.fullName?.split(' ')[0] || 'Student';
+  const openFees = stats.fees.filter((fee) => fee.balance > 0);
+  const nextFee = [...openFees].sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate))[0];
+  const recentPayments = payments.slice(0, 3);
+  const hasReceipt = payments.some((payment) => payment.status === 'Success');
+
+  const steps = [
+    {
+      label: 'Check your assessment',
+      done: stats.totalDue > 0,
+      detail: stats.totalDue > 0 ? 'Your fees are posted.' : 'No fees posted yet.'
+    },
+    {
+      label: 'Settle your balance',
+      done: stats.totalDue > 0 && stats.totalBalance <= 0,
+      detail: stats.totalBalance > 0
+        ? `₱${formatAmount(stats.totalBalance)} remaining`
+        : 'Nothing outstanding.'
+    },
+    {
+      label: 'Download your receipt',
+      done: hasReceipt,
+      detail: hasReceipt ? 'Your receipt is ready.' : 'Appears after a successful payment.'
+    }
+  ];
+
+  const goToPay = () => {
+    if (nextFee?.paymentPeriods?.length > 0) {
+      navigate('/payments/new', {
+        state: { feeId: nextFee.id, feeType: nextFee.feeType, balance: nextFee.balance }
+      });
+      return;
+    }
+    navigate('/balance');
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 backdrop-blur-lg bg-opacity-90">
+    <div className="min-h-full">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">E-Cashier Portal</h1>
-              <p className="text-sm text-gray-600">Welcome, <span className="font-semibold">{user.fullName}</span></p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div data-tour="welcome">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#E11D2E]">Student Portal</p>
+              <h1 className="text-2xl font-bold text-gray-900">Hi, {firstName}</h1>
+              <p className="text-sm text-gray-500">
+                {user.studentNumber} · {new Date().toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' })}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setShowTour(true)}
+                className="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50"
+              >
+                Take the tour
+              </button>
+              <button
+                onClick={() => navigate('/balance')}
+                className="px-4 py-2 rounded-xl bg-[#14225A] text-white font-semibold hover:bg-[#0F1B47]"
+              >
+                My Balance
+              </button>
             </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Stats Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600 mb-1">Total Assessment</p>
-                <p className="text-3xl font-bold text-gray-900">₱{formatAmount(stats.totalDue)}</p>
-              </div>
-              <div className="bg-blue-100 rounded-full p-3">
-                <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600 mb-1">Total Paid</p>
-                <p className="text-3xl font-bold text-green-600">₱{formatAmount(stats.totalPaid)}</p>
-              </div>
-              <div className="bg-green-100 rounded-full p-3">
-                <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-orange-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600 mb-1">Outstanding Balance</p>
-                <p className="text-3xl font-bold text-orange-600">₱{formatAmount(stats.totalBalance)}</p>
-              </div>
-              <div className="bg-orange-100 rounded-full p-3">
-                <svg className="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Welcome Card */}
-        <div className="bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 rounded-3xl shadow-2xl p-8 mb-8 text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-32 -mt-32"></div>
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-white opacity-5 rounded-full -ml-24 -mb-24"></div>
-          <div className="relative z-10">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-4xl font-bold mb-3">Student Dashboard</h2>
-                <p className="text-blue-100 text-lg mb-2">Student Number: <span className="font-bold text-white">{user.studentNumber}</span></p>
-                <p className="text-blue-100">Manage your payments and view your financial records</p>
-              </div>
-              <div className="hidden md:block">
-                <div className="bg-white bg-opacity-20 backdrop-blur-lg rounded-2xl p-6">
-                  <svg className="w-24 h-24 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Action Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div
-            onClick={() => navigate('/balance')}
-            className="group bg-white rounded-2xl shadow-lg hover:shadow-2xl p-8 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 border-2 border-transparent hover:border-green-500"
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          <section
+            data-tour="balance"
+            className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-6"
           >
-            <div className="flex items-center justify-between mb-6">
-              <div className="bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl p-4 group-hover:scale-110 transition-transform duration-300">
-                <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-gray-500">Outstanding Balance</p>
+                <p className="mt-1 text-4xl font-bold text-gray-900">₱{formatAmount(stats.totalBalance)}</p>
+                <p className="mt-2 text-sm text-gray-500">
+                  {stats.totalBalance > 0
+                    ? `${openFees.length} open fee${openFees.length === 1 ? '' : 's'}${nextFee ? ` · next due ${formatDate(nextFee.dueDate)}` : ''}`
+                    : 'All fees are settled.'}
+                </p>
               </div>
-              <svg className="w-8 h-8 text-gray-400 group-hover:text-green-500 group-hover:translate-x-2 transition-all duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
+              <span className={`px-3 py-1.5 rounded-full text-xs font-bold ${stats.totalBalance > 0 ? 'bg-orange-100 text-orange-800' : 'bg-green-100 text-green-800'}`}>
+                {stats.totalBalance > 0 ? 'Balance due' : 'All paid'}
+              </span>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-3 group-hover:text-green-600 transition-colors">My Balance</h3>
-            <p className="text-gray-600 leading-relaxed">View your fees, balances, and payment progress. Make payments for your tuition and other fees.</p>
-            <div className="mt-6 flex items-center text-green-600 font-semibold">
-              <span>View Details</span>
-              <svg className="w-5 h-5 ml-2 group-hover:ml-4 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-          </div>
 
-          <div
-            onClick={() => navigate('/payments/history')}
-            className="group bg-white rounded-2xl shadow-lg hover:shadow-2xl p-8 cursor-pointer transform transition-all duration-300 hover:-translate-y-2 border-2 border-transparent hover:border-purple-500"
-          >
-            <div className="flex items-center justify-between mb-6">
-              <div className="bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl p-4 group-hover:scale-110 transition-transform duration-300">
-                <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
+            <div data-tour="pay" className="mt-5 flex flex-wrap gap-3">
+              {stats.totalBalance > 0 ? (
+                <button
+                  onClick={goToPay}
+                  className="px-5 py-3 rounded-xl bg-[#E11D2E] text-white font-bold hover:bg-[#C41626]"
+                >
+                  Pay Now
+                </button>
+              ) : (
+                <button
+                  onClick={() => navigate('/payments/history')}
+                  className="px-5 py-3 rounded-xl bg-[#14225A] text-white font-bold hover:bg-[#0F1B47]"
+                >
+                  View Receipts
+                </button>
+              )}
+              <button
+                onClick={() => navigate('/balance')}
+                className="px-5 py-3 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50"
+              >
+                View fee breakdown
+              </button>
+              <button
+                onClick={() => navigate('/payments/history')}
+                className="px-5 py-3 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50"
+              >
+                Payment History
+              </button>
+            </div>
+
+            <div className="mt-6 grid grid-cols-2 gap-4 border-t border-gray-100 pt-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Assessment</p>
+                <p className="mt-1 text-xl font-bold text-gray-900">₱{formatAmount(stats.totalDue)}</p>
               </div>
-              <svg className="w-8 h-8 text-gray-400 group-hover:text-purple-500 group-hover:translate-x-2 transition-all duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Paid</p>
+                <p className="mt-1 text-xl font-bold text-green-600">₱{formatAmount(stats.totalPaid)}</p>
+              </div>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-3 group-hover:text-purple-600 transition-colors">Payment History</h3>
-            <p className="text-gray-600 leading-relaxed">View your past transactions, payment records, and download receipts for completed payments.</p>
-            <div className="mt-6 flex items-center text-purple-600 font-semibold">
-              <span>View History</span>
-              <svg className="w-5 h-5 ml-2 group-hover:ml-4 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-          </div>
+          </section>
+
+          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+            <h2 className="text-lg font-bold text-gray-900">Next steps</h2>
+            <ol className="mt-4 space-y-4">
+              {steps.map((step, index) => (
+                <li key={step.label} className="flex gap-3">
+                  <span className={`mt-0.5 w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-sm font-bold ${
+                    step.done ? 'bg-green-500 text-white' : 'bg-gray-100 text-gray-600'
+                  }`}>
+                    {step.done ? '✓' : index + 1}
+                  </span>
+                  <div>
+                    <p className={`text-sm font-bold ${step.done ? 'text-gray-900' : 'text-gray-700'}`}>{step.label}</p>
+                    <p className="text-xs text-gray-500">{step.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <button
+              onClick={() => navigate('/payments/history')}
+              className="mt-5 w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50"
+            >
+              View receipts
+            </button>
+          </section>
         </div>
 
-        {/* Info Section */}
-        <div className="bg-white rounded-2xl shadow-lg p-8">
-          <div className="flex items-center mb-6">
-            <div className="bg-blue-100 rounded-xl p-3 mr-4">
-              <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+        <section data-tour="history" className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Recent payments</h2>
+              <p className="text-sm text-gray-500">Your last three transactions and receipts.</p>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900">Quick Guide</h3>
+            <button
+              onClick={() => navigate('/payments/history')}
+              className="text-sm font-semibold text-[#14225A] hover:underline"
+            >
+              View all
+            </button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6 border border-blue-200">
-              <div className="bg-blue-600 rounded-xl p-3 w-fit mb-4">
-                <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              <h4 className="font-bold text-gray-900 mb-2 text-lg">Fast & Secure</h4>
-              <p className="text-sm text-gray-700 leading-relaxed">All payments are processed securely through PayMongo with bank-level encryption</p>
+
+          {recentPayments.length === 0 ? (
+            <div className="mt-6 rounded-xl bg-gray-50 p-6 text-center">
+              <p className="font-semibold text-gray-700">No payments yet</p>
+              <p className="mt-1 text-sm text-gray-500">Once you pay a fee, your receipt appears here.</p>
+              <button
+                onClick={() => navigate('/balance')}
+                className="mt-4 px-4 py-2 rounded-xl bg-[#14225A] text-white font-semibold hover:bg-[#0F1B47]"
+              >
+                Pay a fee
+              </button>
             </div>
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-6 border border-green-200">
-              <div className="bg-green-600 rounded-xl p-3 w-fit mb-4">
-                <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h4 className="font-bold text-gray-900 mb-2 text-lg">Track Payments</h4>
-              <p className="text-sm text-gray-700 leading-relaxed">View real-time status of all your payments and download official receipts instantly</p>
+          ) : (
+            <div className="mt-4 divide-y divide-gray-100">
+              {recentPayments.map((payment) => (
+                <button
+                  key={payment.id}
+                  onClick={() => navigate('/payments/history')}
+                  className="w-full flex items-center justify-between gap-4 py-3 text-left hover:bg-gray-50 rounded-lg px-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-gray-900 truncate">{payment.paymentType}</p>
+                    <p className="text-xs text-gray-500 truncate">
+                      {formatDate(payment.paidAt || payment.createdAt)} · {formatPaymentDescription(payment.description) || 'Payment'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="text-sm font-bold text-gray-900">₱{formatAmount(payment.amount)}</span>
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${statusClass(payment.status)}`}>
+                      {payment.status}
+                    </span>
+                  </div>
+                </button>
+              ))}
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-6 border border-purple-200">
-              <div className="bg-purple-600 rounded-xl p-3 w-fit mb-4">
-                <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h4 className="font-bold text-gray-900 mb-2 text-lg">24/7 Access</h4>
-              <p className="text-sm text-gray-700 leading-relaxed">Make payments anytime, anywhere with our always-available online portal</p>
-            </div>
-          </div>
-        </div>
+          )}
+        </section>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-white border-t border-gray-200 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <p className="text-center text-gray-600 text-sm">© 2026 E-Cashier System. All rights reserved.</p>
-        </div>
-      </footer>
+      <OnboardingTour open={showTour} onClose={closeTour} />
     </div>
   );
 }

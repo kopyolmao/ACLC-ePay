@@ -56,53 +56,34 @@ export default function BalancePage() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 transition-all duration-300">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-gray-600">Total Assessment</p>
-              <div className="bg-blue-100 rounded-lg p-2">
-                <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
+        {/* Compact summary */}
+        <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 mb-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-4 flex-1">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Assessment</p>
+                <p className="mt-1 text-2xl font-bold text-gray-900">₱{formatAmount(balance?.totalDue)}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Paid</p>
+                <p className="mt-1 text-2xl font-bold text-green-600">₱{formatAmount(balance?.totalPaid)}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Outstanding Balance</p>
+                <p className="mt-1 text-2xl font-bold text-orange-600">₱{formatAmount(balance?.totalBalance)}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Overdue</p>
+                <p className="mt-1 text-2xl font-bold text-red-600">₱{formatAmount(balance?.overdueAmount)}</p>
               </div>
             </div>
-            <p className="text-3xl font-bold text-gray-900">₱{formatAmount(balance?.totalDue)}</p>
+            {balance?.totalBalance > 0 && (
+              <p className="text-sm font-semibold text-orange-700 bg-orange-50 border border-orange-200 rounded-xl px-4 py-2">
+                Pay an open fee below
+              </p>
+            )}
           </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 transition-all duration-300">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-gray-600">Total Paid</p>
-              <div className="bg-green-100 rounded-lg p-2">
-                <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-            </div>
-            <p className="text-3xl font-bold text-green-600">₱{formatAmount(balance?.totalPaid)}</p>
-          </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-orange-500 transition-all duration-300">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-gray-600">Outstanding Balance</p>
-              <div className="bg-orange-100 rounded-lg p-2">
-                <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-            </div>
-            <p className="text-3xl font-bold text-orange-600">₱{formatAmount(balance?.totalBalance)}</p>
-          </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-red-500 transition-all duration-300">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-gray-600">Overdue</p>
-              <div className="bg-red-100 rounded-lg p-2">
-                <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-              </div>
-            </div>
-            <p className="text-3xl font-bold text-red-600">₱{formatAmount(balance?.overdueAmount)}</p>
-          </div>
-        </div>
+        </section>
 
         {/* Fee Cards */}
         <div className="bg-white rounded-2xl shadow-xl p-8">

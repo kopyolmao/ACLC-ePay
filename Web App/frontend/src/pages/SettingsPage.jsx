@@ -155,18 +155,14 @@ function SettingsPage() {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Profile Card */}
-        <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-700 rounded-3xl shadow-2xl p-8 mb-8 text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-32 -mt-32"></div>
-          <div className="relative z-10 flex items-center gap-6">
-            <div className="bg-white bg-opacity-20 backdrop-blur-lg rounded-2xl w-24 h-24 flex items-center justify-center text-5xl font-bold shadow-lg">
-              {student?.fullName?.charAt(0)}
-            </div>
-            <div>
-              <h2 className="text-3xl font-bold mb-1">{student?.fullName}</h2>
-              <p className="text-blue-100 text-lg">{student?.studentNumber}</p>
-              <p className="text-blue-200 text-sm mt-1">{student?.email}</p>
-            </div>
+        {/* Compact identity card */}
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm px-5 py-4 mb-6 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full bg-blue-100 text-[#14225A] flex items-center justify-center text-xl font-bold">
+            {student?.fullName?.charAt(0)}
+          </div>
+          <div className="min-w-0">
+            <p className="font-bold text-gray-900 truncate">{student?.fullName}</p>
+            <p className="text-sm text-gray-500 truncate">{student?.studentNumber} · {student?.email}</p>
           </div>
         </div>
 
