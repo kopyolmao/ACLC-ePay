@@ -173,12 +173,6 @@ function DashboardPage() {
               >
                 View fee breakdown
               </button>
-              <button
-                onClick={() => navigate('/payments/history')}
-                className="px-5 py-3 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50"
-              >
-                Payment History
-              </button>
             </div>
 
             <div className="mt-6 grid grid-cols-2 gap-4 border-t border-gray-100 pt-4">
@@ -210,12 +204,6 @@ function DashboardPage() {
                 </li>
               ))}
             </ol>
-            <button
-              onClick={() => navigate('/payments/history')}
-              className="mt-5 w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50"
-            >
-              View receipts
-            </button>
           </section>
         </div>
 
