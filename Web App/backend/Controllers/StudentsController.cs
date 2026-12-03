@@ -163,8 +163,11 @@ public class StudentsController : ControllerBase
             
             student.FullName = dto.FullName ?? student.FullName;
             student.Address = dto.Address;
-            student.Course = dto.Course;
-            student.YearLevel = dto.YearLevel;
+            if (userRole?.ToLower() == "admin")
+            {
+                student.Course = dto.Course;
+                student.YearLevel = dto.YearLevel;
+            }
 
             Console.WriteLine($"[UpdateStudent] Saving changes to database...");
             await _context.SaveChangesAsync();
@@ -188,6 +191,10 @@ public class StudentsController : ControllerBase
         if (userRole?.ToLower() != "admin")
             return Forbid();
 
+        var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
+        if (id == currentUserId)
+            return BadRequest(new { message = "You cannot delete your own account" });
+
         var student = await _context.Students
             .Include(s => s.Payments)
             .Include(s => s.FeeStructures)
@@ -195,6 +202,9 @@ public class StudentsController : ControllerBase
 
         if (student == null)
             return NotFound(new { message = "Student not found" });
+
+        if (student.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+            return BadRequest(new { message = "Admin accounts cannot be deleted" });
 
         // Delete related records
         _context.Payments.RemoveRange(student.Payments);

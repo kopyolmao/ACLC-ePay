@@ -75,6 +75,14 @@ check('create modal stays open on error', (await page.locator('.fixed.inset-0').
 await page.screenshot({ path: path.join(SHOTS, 'fee-validation-error.png') });
 await page.keyboard.press('Escape');
 await page.locator('.fixed.inset-0').last().locator('button').first().click().catch(() => {});
+
+// Admin accounts are not managed from the student list
+await page.goto(`${BASE}/admin/students`, { waitUntil: 'networkidle' });
+await page.waitForTimeout(600);
+check(
+  'admin account excluded from student list',
+  (await page.locator('tbody tr', { hasText: 'System Administrator' }).count()) === 0
+);
 await ctx.close();
 
 // Settings read-only identity in a student session

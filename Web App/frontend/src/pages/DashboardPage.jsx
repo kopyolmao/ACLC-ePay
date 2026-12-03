@@ -281,7 +281,7 @@ function DashboardPage() {
         <LumeMascot
           size={144}
           label="LUMÉ companion"
-          className="hidden lg:block fixed z-[60] bottom-6 right-6 drop-shadow-2xl"
+          className="hidden xl:block fixed z-[60] bottom-6 right-6 drop-shadow-2xl"
         />
       )}
 

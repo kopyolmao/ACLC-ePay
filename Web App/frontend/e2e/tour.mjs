@@ -83,6 +83,14 @@ check('tour fits on mobile', Boolean(box) && box.x >= 0 && box.x + box.width <= 
 await dialog.getByRole('button', { name: 'Skip' }).click();
 check('mobile mascot still hidden after tour', !(await page.getByRole('button', { name: 'Boop the LUMÉ companion' }).isVisible()));
 
+await page.setViewportSize({ width: 1024, height: 768 });
+await page.waitForTimeout(300);
+check('mascot hidden on small desktop', !(await page.getByRole('button', { name: 'Boop the LUMÉ companion' }).isVisible()));
+
+await page.setViewportSize({ width: 1280, height: 800 });
+await page.waitForTimeout(300);
+check('mascot visible on large desktop', await page.getByRole('button', { name: 'Boop the LUMÉ companion' }).isVisible());
+
 await browser.close();
 if (failures.length) {
   console.error(`\n${failures.length} tour check(s) failed`);

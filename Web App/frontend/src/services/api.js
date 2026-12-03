@@ -17,6 +17,20 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+const decodeToken = () => {
+  const token = localStorage.getItem('token');
+  if (!token) return null;
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = part + '='.repeat((4 - (part.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    if (payload.exp && payload.exp * 1000 < Date.now()) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+};
+
 export const authService = {
   register: async (data) => {
     const response = await api.post('/auth/register', data);
@@ -44,15 +58,25 @@ export const authService = {
   },
   
   isAuthenticated: () => {
-    return !!localStorage.getItem('token');
+    const payload = decodeToken();
+    if (!payload) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('studentId');
+      localStorage.removeItem('studentNumber');
+      localStorage.removeItem('fullName');
+      localStorage.removeItem('role');
+      return false;
+    }
+    return true;
   },
   
   getCurrentUser: () => {
+    const payload = decodeToken();
     return {
-      studentId: localStorage.getItem('studentId'),
+      studentId: payload?.nameid || localStorage.getItem('studentId'),
       studentNumber: localStorage.getItem('studentNumber'),
       fullName: localStorage.getItem('fullName'),
-      role: localStorage.getItem('role')
+      role: payload?.role || localStorage.getItem('role')
     };
   },
   

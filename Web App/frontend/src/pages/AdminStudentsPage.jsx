@@ -101,7 +101,7 @@ function AdminStudentsPage() {
       const response = await axios.get(`http://localhost:5000/api/students?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setStudents(response.data);
+      setStudents(response.data.filter((student) => student.role?.toLowerCase() === 'student'));
       setLoading(false);
     } catch (err) {
       console.error('Failed to fetch students', err);
@@ -1050,29 +1050,37 @@ function AdminStudentsPage() {
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <button
-                  type="button"
-                  onClick={() => setConfirmDialog({ isOpen: true, type: 'reset', studentId: selectedStudent.id })}
-                  className="px-6 py-4 bg-white border-2 border-orange-300 text-orange-700 rounded-xl hover:bg-orange-50 hover:border-orange-400 font-bold shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                  </svg>
-                  Reset Password
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowEditModal(false);
-                    setConfirmDialog({ isOpen: true, type: 'delete', studentId: selectedStudent.id });
-                  }}
-                  className="px-6 py-4 bg-white border-2 border-red-300 text-red-700 rounded-xl hover:bg-red-50 hover:border-red-400 font-bold shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                  Delete Student
-                </button>
+                {selectedStudent.role?.toLowerCase() === 'admin' ? (
+                  <p className="col-span-2 text-sm text-gray-600">
+                    Admin accounts cannot be deleted or reset from this screen.
+                  </p>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDialog({ isOpen: true, type: 'reset', studentId: selectedStudent.id })}
+                      className="px-6 py-4 bg-white border-2 border-orange-300 text-orange-700 rounded-xl hover:bg-orange-50 hover:border-orange-400 font-bold shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                      </svg>
+                      Reset Password
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowEditModal(false);
+                        setConfirmDialog({ isOpen: true, type: 'delete', studentId: selectedStudent.id });
+                      }}
+                      className="px-6 py-4 bg-white border-2 border-red-300 text-red-700 rounded-xl hover:bg-red-50 hover:border-red-400 font-bold shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                      Delete Student
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>

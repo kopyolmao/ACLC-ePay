@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService, paymentService } from '../services/api';
+import api from '../services/api';
 import { formatPaymentDescription } from '../utils/formatPaymentDescription';
 
 function AdminDashboardPage() {
@@ -29,13 +30,18 @@ function AdminDashboardPage() {
 
   const fetchAdminData = async () => {
     try {
-      const payments = await paymentService.getAllPayments();
+      const [payments, students] = await Promise.all([
+        paymentService.getAllPayments(),
+        api.get('/students').then((res) => res.data)
+      ]);
       
-      const totalAmount = payments.reduce((sum, p) => sum + p.amount, 0);
+      const totalAmount = payments
+        .filter((p) => p.status === 'Success')
+        .reduce((sum, p) => sum + p.amount, 0);
       const pending = payments.filter(p => p.status === 'Pending').length;
       const success = payments.filter(p => p.status === 'Success').length;
       const failed = payments.filter(p => p.status === 'Failed').length;
-      const uniqueStudents = new Set(payments.map(p => p.studentId)).size;
+      const uniqueStudents = students.filter(s => s.role?.toLowerCase() === 'student').length;
 
       setStats({
         totalStudents: uniqueStudents,

@@ -104,6 +104,47 @@ await forcedPage.goto(`${BASE}/change-password`, { waitUntil: 'networkidle' });
 check('change-password page stays reachable', forcedPage.url().endsWith('/change-password'), forcedPage.url());
 await forced.close();
 
+// Tampered or expired tokens must not unlock protected pages
+const tampered = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+await tampered.addInitScript(({ t }) => {
+  localStorage.setItem('token', t);
+  localStorage.setItem('studentId', '2');
+  localStorage.setItem('role', 'Admin');
+  localStorage.setItem('fullName', 'Test Student');
+}, { t: token('Student', 2) });
+const tamperedPage = await tampered.newPage();
+await tamperedPage.goto(`${BASE}/admin/dashboard`, { waitUntil: 'networkidle' });
+check('tampered admin role is ignored', tamperedPage.url().endsWith('/dashboard'), tamperedPage.url());
+await tampered.close();
+
+const expired = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+await expired.addInitScript(({ t }) => {
+  localStorage.setItem('token', t);
+  localStorage.setItem('studentId', '2');
+  localStorage.setItem('role', 'Student');
+}, {
+  t: sign({
+    nameid: '2', role: 'Student',
+    'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': 'Student',
+    iss: 'ECashierAPI', aud: 'ECashierClient',
+    exp: Math.floor(Date.now() / 1000) - 60
+  })
+});
+const expiredPage = await expired.newPage();
+await expiredPage.goto(`${BASE}/dashboard`, { waitUntil: 'networkidle' });
+check('expired token goes to login', expiredPage.url().endsWith('/login'), expiredPage.url());
+await expired.close();
+
+const invalid = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+await invalid.addInitScript(() => {
+  localStorage.setItem('token', 'not-a-jwt');
+  localStorage.setItem('role', 'Admin');
+});
+const invalidPage = await invalid.newPage();
+await invalidPage.goto(`${BASE}/dashboard`, { waitUntil: 'networkidle' });
+check('invalid token goes to login', invalidPage.url().endsWith('/login'), invalidPage.url());
+await invalid.close();
+
 // Unauthenticated deep links go to login
 const anon = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const anonPage = await anon.newPage();
