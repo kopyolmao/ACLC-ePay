@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mascot } from 'page-mascot';
+import LumeMascot from './LumeMascot';
 
 const STEPS = [
   {
@@ -162,13 +162,8 @@ function OnboardingTour({ open, onClose }) {
         </div>
       </div>
 
-      <div className="fixed z-[103] bottom-3 left-3 sm:bottom-4 sm:left-4 lg:left-[19rem] pointer-events-auto drop-shadow-2xl origin-bottom-left scale-75 sm:scale-100">
-        <Mascot
-          directions="/mascots/lume-directions.webp"
-          reactions="/mascots/lume-reactions.webp"
-          size={96}
-          label="LUMÉ tour guide"
-        />
+      <div className="hidden lg:block fixed z-[103] bottom-6 right-6 pointer-events-auto drop-shadow-2xl">
+        <LumeMascot size={144} label="LUMÉ tour guide" />
       </div>
     </div>
   );
