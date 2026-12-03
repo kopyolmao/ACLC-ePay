@@ -131,6 +131,22 @@ app.UseSwaggerUI();
 // app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
 app.UseAuthentication();
+
+// A user flagged for a mandatory password change may only call the change-password endpoint.
+app.Use(async (context, next) =>
+{
+    var mustChange = context.User.FindFirst("mustChangePassword")?.Value;
+    if (mustChange == "true" &&
+        !context.Request.Path.StartsWithSegments("/api/auth/change-password"))
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        await context.Response.WriteAsJsonAsync(new { message = "Password change required" });
+        return;
+    }
+
+    await next();
+});
+
 app.UseAuthorization();
 app.MapControllers();
 

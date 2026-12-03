@@ -100,7 +100,7 @@ public class PaymentStatusCheckJob : IJob
 
         if (fee == null) return;
 
-        fee.PaidAmount += payment.Amount;
+        fee.PaidAmount = Math.Min(fee.PaidAmount + payment.Amount, fee.TotalAmount);
         
         if (fee.PaidAmount >= fee.TotalAmount)
             fee.Status = "Paid";

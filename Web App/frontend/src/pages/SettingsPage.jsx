@@ -216,7 +216,7 @@ function SettingsPage() {
               Update Profile Information
             </h3>
             <form onSubmit={handleProfileUpdate} className="space-y-6">
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name *</label>
                   <input
@@ -252,15 +252,14 @@ function SettingsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Course</label>
                   <input
                     type="text"
                     value={profileForm.course}
-                    onChange={(e) => setProfileForm({...profileForm, course: e.target.value})}
-                    placeholder="e.g., BSIT, BSCS"
-                    className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all duration-200"
+                    disabled
+                    className="w-full px-4 py-3 bg-gray-100 border-2 border-gray-200 rounded-xl text-gray-500 cursor-not-allowed outline-none"
                   />
                 </div>
                 <div>
@@ -268,12 +267,13 @@ function SettingsPage() {
                   <input
                     type="text"
                     value={profileForm.yearLevel}
-                    onChange={(e) => setProfileForm({...profileForm, yearLevel: e.target.value})}
-                    placeholder="e.g., 1st Year, 2nd Year"
-                    className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all duration-200"
+                    disabled
+                    className="w-full px-4 py-3 bg-gray-100 border-2 border-gray-200 rounded-xl text-gray-500 cursor-not-allowed outline-none"
                   />
                 </div>
               </div>
+
+              <p className="text-xs text-gray-500 -mt-3">Course and Year Level are managed by the Registrar. Contact the office to request a change.</p>
 
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Complete Address</label>
@@ -360,7 +360,7 @@ function SettingsPage() {
               <button
                 type="submit"
                 disabled={isChangingPassword}
-                className="w-full px-6 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-xl hover:from-orange-600 hover:to-red-700 font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 text-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                className="w-full px-6 py-4 bg-gradient-to-r from-blue-700 to-blue-800 text-white rounded-xl hover:from-blue-800 hover:to-blue-900 font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 text-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
                 {isChangingPassword ? (
                   <>

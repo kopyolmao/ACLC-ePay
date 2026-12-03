@@ -70,7 +70,7 @@ function AdminSidebar() {
       {/* Mobile Menu Button */}
       <button
         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-slate-900 text-white rounded-xl shadow-lg"
+        className="lg:hidden fixed top-4 left-4 z-[60] p-2 bg-[#14225A] text-white rounded-xl shadow-lg"
       >
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           {isMobileMenuOpen ? (
@@ -90,38 +90,38 @@ function AdminSidebar() {
       )}
 
       {/* Sidebar */}
-      <div className={`w-72 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 min-h-screen flex flex-col shadow-2xl border-r border-slate-700 fixed lg:static z-40 transition-transform duration-300 ${
+      <div className={`w-72 bg-[#14225A] min-h-screen flex flex-col shadow-2xl border-r border-white/10 fixed lg:static z-40 transition-transform duration-300 ${
         isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       }`}>
       {/* Logo & Brand */}
-      <div className="p-6 border-b border-slate-700/50">
+      <div className="p-6 border-b border-white/10">
         <div className="flex items-center gap-3">
           <div className="relative">
-            <div className="absolute inset-0 bg-blue-500 blur-xl opacity-50 rounded-full"></div>
-            <img src="/logo.webp" alt="Logo" className="w-14 h-14 rounded-xl shadow-2xl relative z-10 ring-2 ring-blue-400/50" />
+            <div className="absolute inset-0 bg-accent-500 blur-xl opacity-30 rounded-full"></div>
+            <img src="/logo.webp" alt="Logo" className="w-14 h-14 rounded-xl shadow-2xl relative z-10 ring-2 ring-white/20" />
           </div>
           <div>
             <h1 className="text-xl font-bold text-white tracking-tight">
               E-Cashier
             </h1>
-            <p className="text-xs text-slate-400 font-medium">Admin Portal</p>
+            <p className="text-xs text-white/60 font-medium">Admin Portal</p>
           </div>
         </div>
       </div>
 
       {/* User Info */}
-      <div className="p-4 border-b border-slate-700/50">
-        <div className="flex items-center gap-3 bg-slate-800/50 rounded-xl p-3 border border-slate-700/50">
-          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold shadow-lg ring-2 ring-blue-400/30">
+      <div className="p-4 border-b border-white/10">
+        <div className="flex items-center gap-3 bg-white/5 rounded-xl p-3 border border-white/10">
+          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center text-white font-bold shadow-lg ring-2 ring-white/20">
             {user.fullName?.charAt(0) || 'A'}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-white truncate">{user.fullName || 'Admin'}</p>
-            <p className="text-xs text-slate-400 truncate">Administrator</p>
+            <p className="text-xs text-white/60 truncate">Administrator</p>
           </div>
         </div>
-        <div className="mt-3 bg-slate-800/50 rounded-xl px-3 py-2 border border-slate-700/50 text-center">
-          <p className="text-[11px] text-slate-400">
+        <div className="mt-3 bg-white/5 rounded-xl px-3 py-2 border border-white/10 text-center">
+          <p className="text-[11px] text-white/60">
             {now.toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila' })}
           </p>
           <p className="text-sm font-semibold text-white">
@@ -138,23 +138,23 @@ function AdminSidebar() {
             onClick={() => handleMenuClick(item.path)}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all duration-200 group ${
               isActive(item.path)
-                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/50 scale-105'
-                : 'text-slate-300 hover:bg-slate-800/50 hover:text-white'
+                ? 'bg-white/10 text-white shadow-lg shadow-black/20 ring-1 ring-white/10'
+                : 'text-white/70 hover:bg-white/5 hover:text-white'
             }`}
           >
-            <span className={isActive(item.path) ? 'text-white' : 'text-slate-400 group-hover:text-blue-400'}>
+            <span className={isActive(item.path) ? 'text-white' : 'text-white/50 group-hover:text-white'}>
               {item.icon}
             </span>
             <span className="text-sm">{item.name}</span>
             {isActive(item.path) && (
-              <div className="ml-auto w-1.5 h-1.5 bg-white rounded-full animate-pulse"></div>
+              <div className="ml-auto w-1.5 h-1.5 bg-accent-500 rounded-full animate-pulse"></div>
             )}
           </button>
         ))}
       </nav>
 
       {/* Logout Button */}
-      <div className="p-4 border-t border-slate-700/50">
+      <div className="p-4 border-t border-white/10">
         <button
           onClick={handleLogout}
           className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all duration-200 border border-red-500/20 hover:border-red-500/40"

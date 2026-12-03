@@ -25,11 +25,11 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/change-password" element={<ChangePasswordPage />} />
+        <Route path="/change-password" element={<ProtectedRoute allowMustChange><ChangePasswordPage /></ProtectedRoute>} />
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="Student">
               <StudentLayout>
                 <DashboardPage />
               </StudentLayout>
@@ -39,7 +39,7 @@ function App() {
         <Route
           path="/payments/new"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="Student">
               <StudentLayout>
                 <NewPaymentPage />
               </StudentLayout>
@@ -49,7 +49,7 @@ function App() {
         <Route
           path="/payments/history"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="Student">
               <StudentLayout>
                 <PaymentHistoryPage />
               </StudentLayout>
@@ -59,7 +59,7 @@ function App() {
         <Route
           path="/balance"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="Student">
               <StudentLayout>
                 <BalancePage />
               </StudentLayout>
@@ -69,7 +69,7 @@ function App() {
         <Route
           path="/settings"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="Student">
               <StudentLayout>
                 <SettingsPage />
               </StudentLayout>
@@ -79,7 +79,7 @@ function App() {
         <Route
           path="/admin/dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="Admin">
               <AdminLayout>
                 <AdminDashboardPage />
               </AdminLayout>
@@ -89,7 +89,7 @@ function App() {
         <Route
           path="/admin/payments"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="Admin">
               <AdminLayout>
                 <AdminPaymentsPage />
               </AdminLayout>
@@ -99,7 +99,7 @@ function App() {
         <Route
           path="/admin/students"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="Admin">
               <AdminLayout>
                 <AdminStudentsPage />
               </AdminLayout>
@@ -109,7 +109,7 @@ function App() {
         <Route
           path="/admin/fees"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="Admin">
               <AdminLayout>
                 <AdminFeesPage />
               </AdminLayout>
@@ -119,7 +119,7 @@ function App() {
         <Route
           path="/admin/students/:studentId/history"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="Admin">
               <AdminLayout>
                 <StudentPaymentHistoryPage />
               </AdminLayout>

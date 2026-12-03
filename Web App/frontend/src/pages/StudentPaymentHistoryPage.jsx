@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { authService } from '../services/api';
+import { formatPaymentDescription } from '../utils/formatPaymentDescription';
 import axios from 'axios';
 
 function StudentPaymentHistoryPage() {
@@ -217,7 +218,7 @@ function StudentPaymentHistoryPage() {
                         {payment.paymentType}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-600">
-                        {payment.description || '-'}
+                        {formatPaymentDescription(payment.description) || '-'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
                         {formatCurrency(payment.amount)}

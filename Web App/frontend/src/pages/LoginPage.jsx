@@ -1,7 +1,54 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { authService } from '../services/api';
+
+const NAVY = '#14225A';
+const RED = '#E11D2E';
+
+const trustPoints = [
+  { label: '24/7 payments', icon: 'schedule' },
+  { label: 'Instant e-receipts', icon: 'receipt' },
+  { label: 'Secure PayMongo checkout', icon: 'shield' },
+];
+
+const TrustIcon = ({ name }) => {
+  const paths = {
+    schedule: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </>
+    ),
+    receipt: (
+      <>
+        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z" />
+        <path d="M9 8h6M9 12h6" />
+      </>
+    ),
+    shield: (
+      <>
+        <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+        <path d="M9 12l2 2 4-4" />
+      </>
+    ),
+  };
+
+  return (
+    <svg
+      aria-hidden="true"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      viewBox="0 0 24 24"
+    >
+      {paths[name]}
+    </svg>
+  );
+};
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -27,6 +74,7 @@ function LoginPage() {
       
       toast.success('Login successful!');
       
+      localStorage.removeItem('mustChangePassword');
       if (response.mustChangePassword) {
         localStorage.setItem('mustChangePassword', 'true');
         localStorage.setItem('userEmail', formData.email);
@@ -43,130 +91,239 @@ function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-white opacity-10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-white opacity-10 rounded-full blur-3xl animate-pulse" style={{animationDelay: '1s'}}></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white opacity-5 rounded-full blur-3xl animate-pulse" style={{animationDelay: '2s'}}></div>
-      </div>
+    <div
+      className="flex min-h-screen w-full bg-[#F8F9FC] text-slate-900"
+      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+    >
+      {/* Brand panel */}
+      <section
+        className="relative hidden w-[52%] flex-col justify-between overflow-hidden px-16 py-12 text-white lg:flex"
+        style={{ backgroundColor: NAVY }}
+      >
+        {/* Diamond motif echoing the ACLC mark */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -right-24 h-[520px] w-[520px] opacity-20"
+          fill="none"
+          viewBox="0 0 200 200"
+        >
+          <polygon points="100,8 192,100 100,192 8,100" stroke="currentColor" strokeWidth="18" />
+          <polygon fill="currentColor" fillOpacity="0.35" points="100,42 158,100 100,158 42,100" />
+        </svg>
 
-      <div className="max-w-md w-full relative z-10">
-        {/* Logo/Header */}
-        <div className="text-center mb-8 animate-fadeIn">
-          <div className="inline-flex items-center justify-center w-24 h-24 bg-white rounded-3xl shadow-2xl mb-6 transform hover:scale-110 transition-transform duration-300 p-1">
-            <img src="/logo.webp" alt="E-Cashier Logo" className="w-full h-full object-contain rounded-2xl" />
+        <header className="relative z-10 flex items-center gap-3">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white p-1.5">
+            <img src="/logo.webp" alt="ACLC College logo" className="h-full w-full object-contain" />
           </div>
-          <h1 className="text-5xl font-extrabold text-white mb-3 tracking-tight drop-shadow-lg">E-Cashier</h1>
-          <p className="text-xl text-indigo-100 font-medium">School Payment Portal</p>
+          <div className="flex min-w-0 flex-col">
+            <span className="text-base font-semibold leading-6 tracking-tight">ACLC College</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-300">
+              Mandaue City
+            </span>
+          </div>
+        </header>
+
+        <div className="relative z-10 max-w-lg">
+          <div className="mb-6 h-1 w-12 rounded-full" style={{ backgroundColor: RED }} />
+          <h1 className="mb-4 text-4xl font-bold leading-[44px] tracking-tight">
+            Pay tuition. Skip the line.
+          </h1>
+          <p className="mb-10 text-base leading-6 text-slate-300">
+            Settle your school fees anytime, from anywhere — with instant digital receipts.
+          </p>
+          <ul className="flex flex-col gap-4">
+            {trustPoints.map((point) => (
+              <li key={point.label} className="flex items-center gap-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10">
+                  <TrustIcon name={point.icon} />
+                </span>
+                <span className="text-sm font-semibold">{point.label}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* Login Card */}
-        <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-8 border border-white/20">
-          <div className="text-center mb-8">
-            <p className="text-gray-500 font-bold text-lg">Sign in to access your account</p>
+        <footer className="relative z-10 text-xs font-semibold text-slate-400">
+          © 2026 ACLC College Mandaue City
+        </footer>
+      </section>
+
+      {/* Form panel */}
+      <section className="flex w-full items-center justify-center px-6 py-12 lg:w-[48%] lg:px-16">
+        <div className="flex w-full max-w-[440px] flex-col">
+          <div className="mb-10 flex items-center gap-3 lg:hidden">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
+              <img src="/logo.webp" alt="ACLC College logo" className="h-full w-full object-contain" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-base font-semibold leading-6" style={{ color: NAVY }}>
+                ACLC ePay
+              </span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                Mandaue City
+              </span>
+            </div>
           </div>
-          
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+
+          <span
+            className="mb-2 text-xs font-semibold uppercase tracking-[0.16em]"
+            style={{ color: RED }}
+          >
+            E-Cashier Portal
+          </span>
+          <h2 className="mb-2 text-2xl font-bold leading-8 tracking-tight" style={{ color: NAVY }}>
+            Welcome back
+          </h2>
+          <p className="mb-6 text-sm text-slate-600">
+            Sign in with your school email or student number.
+          </p>
+
+          {error && (
+            <div
+              role="alert"
+              className="mb-6 flex items-center gap-3 rounded-xl border border-[#F5C2C7] bg-[#FDECEE] p-4 text-sm font-semibold text-[#93000A]"
+            >
+              <span className="h-8 w-1 shrink-0 rounded-full" style={{ backgroundColor: RED }} />
+              <svg
+                aria-hidden="true"
+                className="h-5 w-5 shrink-0"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="identifier" className="text-xs font-semibold tracking-wide text-slate-900">
                 Email Address or USN
               </label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-gray-400 group-focus-within:text-indigo-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                  </svg>
-                </div>
+              <div className="relative flex items-center">
+                <svg
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 h-5 w-5 text-slate-500"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  viewBox="0 0 24 24"
+                >
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="M3 7l9 6 9-6" />
+                </svg>
                 <input
-                  type="text"
+                  id="identifier"
                   name="email"
-                  placeholder="student@school.edu or 2026-0001"
+                  type="text"
+                  autoComplete="username"
+                  placeholder="student@aclc.edu.ph or 2026-0001"
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-all duration-200 text-gray-900 placeholder-gray-400"
+                  aria-invalid={Boolean(error)}
+                  className="h-12 w-full rounded-xl border border-[#E6E9F2] bg-white pl-11 pr-4 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-[#14225A] focus:outline-none focus:ring-2 focus:ring-[#14225A]/25"
                 />
               </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="password" className="text-xs font-semibold tracking-wide text-slate-900">
                 Password
               </label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-gray-400 group-focus-within:text-indigo-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                </div>
+              <div className="relative flex items-center">
+                <svg
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 h-5 w-5 text-slate-500"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  viewBox="0 0 24 24"
+                >
+                  <rect x="4" y="11" width="16" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 118 0v4" />
+                </svg>
                 <input
-                  type={showPassword ? 'text' : 'password'}
+                  id="password"
                   name="password"
-                  placeholder="••••••••"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
                   value={formData.password}
                   onChange={handleChange}
                   required
-                  className="w-full pl-12 pr-12 py-3.5 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-all duration-200 text-gray-900 placeholder-gray-400"
+                  aria-invalid={Boolean(error)}
+                  className="h-12 w-full rounded-xl border border-[#E6E9F2] bg-white pl-11 pr-16 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-[#14225A] focus:outline-none focus:ring-2 focus:ring-[#14225A]/25"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-indigo-600 transition-colors"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 rounded-lg px-2 py-1 text-xs font-semibold transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14225A]"
+                  style={{ color: NAVY }}
                 >
-                  {showPassword ? (
-                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                    </svg>
-                  ) : (
-                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                  )}
+                  {showPassword ? 'Hide' : 'Show'}
                 </button>
               </div>
             </div>
 
-            {error && (
-              <div className="bg-red-50 border-2 border-red-200 text-red-700 px-4 py-3.5 rounded-xl flex items-center space-x-3 animate-shake">
-                <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                </svg>
-                <span className="text-sm font-medium">{error}</span>
-              </div>
-            )}
-
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-xl font-bold text-lg hover:from-indigo-700 hover:to-purple-700 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14225A] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              style={{ backgroundColor: NAVY }}
             >
               {loading ? (
-                <span className="flex items-center justify-center">
-                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <>
+                  <svg
+                    aria-hidden="true"
+                    className="h-5 w-5 animate-spin"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    />
                   </svg>
                   Signing in...
-                </span>
+                </>
               ) : (
-                <span className="flex items-center justify-center">
+                <>
                   Sign In
-                  <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  <svg
+                    aria-hidden="true"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
-                </span>
+                </>
               )}
             </button>
           </form>
-        </div>
 
-        {/* Footer */}
-        <div className="mt-8 text-center">
-          <p className="text-white/80 text-sm font-medium">© 2026 E-Cashier Portal. All rights reserved.</p>
+          <p className="mt-8 text-center text-sm text-slate-600">
+            For account concerns, visit the Cashier&rsquo;s Office.
+          </p>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

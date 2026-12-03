@@ -58,7 +58,8 @@ public class AuthController : ControllerBase
         {
             new Claim(ClaimTypes.NameIdentifier, student.Id.ToString()),
             new Claim(ClaimTypes.Email, student.Email),
-            new Claim(ClaimTypes.Role, student.Role)
+            new Claim(ClaimTypes.Role, student.Role),
+            new Claim("mustChangePassword", student.MustChangePassword.ToString().ToLower())
         };
 
         var token = new JwtSecurityToken(

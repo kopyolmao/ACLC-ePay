@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { paymentService, authService } from '../services/api';
+import { formatPaymentDescription } from '../utils/formatPaymentDescription';
 
 function PaymentHistoryPage() {
   const navigate = useNavigate();
@@ -165,7 +166,7 @@ function PaymentHistoryPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 transform hover:scale-105 transition-all duration-300">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Total Payments</p>
@@ -179,7 +180,7 @@ function PaymentHistoryPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 transform hover:scale-105 transition-all duration-300">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Total Paid</p>
@@ -193,7 +194,7 @@ function PaymentHistoryPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-yellow-500 transform hover:scale-105 transition-all duration-300">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-yellow-500 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Pending Amount</p>
@@ -263,7 +264,7 @@ function PaymentHistoryPage() {
                         {payment.paymentType}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500">
-                        {payment.description || '-'}
+                        {formatPaymentDescription(payment.description) || '-'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
                         {formatCurrency(payment.amount)}
@@ -279,7 +280,7 @@ function PaymentHistoryPage() {
                             onClick={() => openPaymentModal(payment)}
                             className="text-blue-600 hover:text-blue-900 font-medium transition-colors duration-200"
                           >
-                            View
+                            {payment.status === 'Success' ? 'View Receipt' : 'View Details'}
                           </button>
                           {payment.status === 'Success' && (
                             <button
@@ -290,7 +291,7 @@ function PaymentHistoryPage() {
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                               </svg>
-                              <span>PDF</span>
+                              <span>Download PDF</span>
                             </button>
                           )}
                         </div>
@@ -398,7 +399,7 @@ function PaymentHistoryPage() {
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-1">Description</p>
-                <p className="text-gray-900">{selectedPayment.description || 'No description provided'}</p>
+                <p className="text-gray-900">{formatPaymentDescription(selectedPayment.description) || 'No description provided'}</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>

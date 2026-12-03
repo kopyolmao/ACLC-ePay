@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { authService, feeService } from '../services/api';
+import { formatAmount } from '../utils/formatAmount';
 
 function DashboardPage() {
   const navigate = useNavigate();
@@ -56,8 +57,8 @@ function DashboardPage() {
           <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600 mb-1">Total Due</p>
-                <p className="text-3xl font-bold text-gray-900">₱{stats.totalDue.toLocaleString()}</p>
+                <p className="text-sm font-medium text-gray-600 mb-1">Total Assessment</p>
+                <p className="text-3xl font-bold text-gray-900">₱{formatAmount(stats.totalDue)}</p>
               </div>
               <div className="bg-blue-100 rounded-full p-3">
                 <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -71,7 +72,7 @@ function DashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Total Paid</p>
-                <p className="text-3xl font-bold text-green-600">₱{stats.totalPaid.toLocaleString()}</p>
+                <p className="text-3xl font-bold text-green-600">₱{formatAmount(stats.totalPaid)}</p>
               </div>
               <div className="bg-green-100 rounded-full p-3">
                 <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -84,8 +85,8 @@ function DashboardPage() {
           <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-orange-500">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600 mb-1">Balance</p>
-                <p className="text-3xl font-bold text-orange-600">₱{stats.totalBalance.toLocaleString()}</p>
+                <p className="text-sm font-medium text-gray-600 mb-1">Outstanding Balance</p>
+                <p className="text-3xl font-bold text-orange-600">₱{formatAmount(stats.totalBalance)}</p>
               </div>
               <div className="bg-orange-100 rounded-full p-3">
                 <svg className="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

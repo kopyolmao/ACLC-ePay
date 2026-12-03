@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { feeService } from '../services/api';
+import { formatAmount } from '../utils/formatAmount';
 
 export default function BalancePage() {
   const [balance, setBalance] = useState(null);
@@ -57,18 +58,18 @@ export default function BalancePage() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 transform hover:scale-105 transition-all duration-300">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 transition-all duration-300">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-gray-600">Total Due</p>
+              <p className="text-sm font-medium text-gray-600">Total Assessment</p>
               <div className="bg-blue-100 rounded-lg p-2">
                 <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
               </div>
             </div>
-            <p className="text-3xl font-bold text-gray-900">₱{balance?.totalDue?.toLocaleString() || '0.00'}</p>
+            <p className="text-3xl font-bold text-gray-900">₱{formatAmount(balance?.totalDue)}</p>
           </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 transform hover:scale-105 transition-all duration-300">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 transition-all duration-300">
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-600">Total Paid</p>
               <div className="bg-green-100 rounded-lg p-2">
@@ -77,20 +78,20 @@ export default function BalancePage() {
                 </svg>
               </div>
             </div>
-            <p className="text-3xl font-bold text-green-600">₱{balance?.totalPaid?.toLocaleString() || '0.00'}</p>
+            <p className="text-3xl font-bold text-green-600">₱{formatAmount(balance?.totalPaid)}</p>
           </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-orange-500 transform hover:scale-105 transition-all duration-300">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-orange-500 transition-all duration-300">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-gray-600">Balance</p>
+              <p className="text-sm font-medium text-gray-600">Outstanding Balance</p>
               <div className="bg-orange-100 rounded-lg p-2">
                 <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
             </div>
-            <p className="text-3xl font-bold text-orange-600">₱{balance?.totalBalance?.toLocaleString() || '0.00'}</p>
+            <p className="text-3xl font-bold text-orange-600">₱{formatAmount(balance?.totalBalance)}</p>
           </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-red-500 transform hover:scale-105 transition-all duration-300">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-red-500 transition-all duration-300">
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-600">Overdue</p>
               <div className="bg-red-100 rounded-lg p-2">
@@ -99,7 +100,7 @@ export default function BalancePage() {
                 </svg>
               </div>
             </div>
-            <p className="text-3xl font-bold text-red-600">₱{balance?.overdueAmount?.toLocaleString() || '0.00'}</p>
+            <p className="text-3xl font-bold text-red-600">₱{formatAmount(balance?.overdueAmount)}</p>
           </div>
         </div>
 
@@ -127,7 +128,7 @@ export default function BalancePage() {
           ) : (
             <div className="space-y-6">
               {balance?.fees?.map((fee) => (
-                <div key={fee.id} className="border-2 border-gray-200 rounded-2xl p-6 hover:shadow-xl hover:border-blue-300 transition-all duration-300 bg-gradient-to-br from-white to-gray-50">
+                <div key={fee.id} className="border-2 border-gray-200 rounded-2xl p-6 transition-all duration-300 bg-gradient-to-br from-white to-gray-50">
                   <div className="flex justify-between items-start mb-6">
                     <div>
                       <h3 className="text-2xl font-bold text-gray-900 mb-1">{fee.feeType}</h3>
@@ -143,18 +144,18 @@ export default function BalancePage() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4 mb-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                     <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
-                      <p className="text-sm text-gray-600 mb-1">Total Amount</p>
-                      <p className="text-xl font-bold text-gray-900">₱{fee.totalAmount.toLocaleString()}</p>
+                      <p className="text-sm text-gray-600 mb-1">Total Assessment</p>
+                      <p className="text-xl font-bold text-gray-900">₱{formatAmount(fee.totalAmount)}</p>
                     </div>
                     <div className="bg-green-50 rounded-xl p-4 border border-green-200">
-                      <p className="text-sm text-gray-600 mb-1">Paid</p>
-                      <p className="text-xl font-bold text-green-600">₱{fee.paidAmount.toLocaleString()}</p>
+                      <p className="text-sm text-gray-600 mb-1">Total Paid</p>
+                      <p className="text-xl font-bold text-green-600">₱{formatAmount(fee.paidAmount)}</p>
                     </div>
                     <div className="bg-orange-50 rounded-xl p-4 border border-orange-200">
-                      <p className="text-sm text-gray-600 mb-1">Balance</p>
-                      <p className="text-xl font-bold text-orange-600">₱{fee.balance.toLocaleString()}</p>
+                      <p className="text-sm text-gray-600 mb-1">Outstanding Balance</p>
+                      <p className="text-xl font-bold text-orange-600">₱{formatAmount(fee.balance)}</p>
                     </div>
                   </div>
 
@@ -240,7 +241,7 @@ export default function BalancePage() {
                                 <p className={`font-bold text-lg ${
                                   period.isPaid ? 'text-green-600 line-through' : 'text-gray-900'
                                 }`}>
-                                  ₱{period.amount.toLocaleString()}
+                                  ₱{formatAmount(period.amount)}
                                 </p>
                               </div>
                             </div>
@@ -249,7 +250,7 @@ export default function BalancePage() {
                       </div>
                       <div className="flex justify-between items-center p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border-2 border-blue-300 font-bold mt-4 shadow-md">
                         <span className="text-gray-900 text-lg">Total Remaining:</span>
-                        <span className="text-blue-600 text-2xl">₱{fee.balance.toLocaleString()}</span>
+                        <span className="text-blue-600 text-2xl">₱{formatAmount(fee.balance)}</span>
                       </div>
                     </div>
                   )}

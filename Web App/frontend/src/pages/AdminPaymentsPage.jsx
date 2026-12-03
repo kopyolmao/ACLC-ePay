@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService, paymentService } from '../services/api';
+import { formatPaymentDescription } from '../utils/formatPaymentDescription';
 
 function AdminPaymentsPage() {
   const navigate = useNavigate();
@@ -127,7 +128,7 @@ function AdminPaymentsPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Filters */}
         <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Search</label>
               <div className="relative">
@@ -142,19 +143,6 @@ function AdminPaymentsPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Status</label>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all duration-200 outline-none"
-              >
-                <option value="All">All Status</option>
-                <option value="Success">Success</option>
-                <option value="Pending">Pending</option>
-                <option value="Failed">Failed</option>
-              </select>
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Payment Type</label>
@@ -172,7 +160,7 @@ function AdminPaymentsPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Total Amount</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Filtered Total</label>
               <div className="px-4 py-3 bg-gradient-to-r from-green-50 to-green-100 border-2 border-green-300 rounded-xl text-green-800 font-bold text-center">
                 {formatCurrency(totalAmount)}
               </div>
@@ -182,11 +170,16 @@ function AdminPaymentsPage() {
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 transform hover:scale-105 transition-all duration-300">
+          <button
+            type="button"
+            onClick={() => setStatusFilter('All')}
+            aria-pressed={statusFilter === 'All'}
+            className={`w-full text-left bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${statusFilter === 'All' ? 'ring-2 ring-blue-400' : 'hover:shadow-xl'}`}
+          >
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-sm font-medium text-gray-600 mb-1">Total Payments</div>
-                <div className="text-3xl font-bold text-gray-900">{filteredPayments.length}</div>
+                <div className="text-3xl font-bold text-gray-900">{payments.length}</div>
               </div>
               <div className="bg-blue-100 rounded-xl p-3">
                 <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -194,13 +187,18 @@ function AdminPaymentsPage() {
                 </svg>
               </div>
             </div>
-          </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 transform hover:scale-105 transition-all duration-300">
+          </button>
+          <button
+            type="button"
+            onClick={() => setStatusFilter('Success')}
+            aria-pressed={statusFilter === 'Success'}
+            className={`w-full text-left bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${statusFilter === 'Success' ? 'ring-2 ring-blue-400' : 'hover:shadow-xl'}`}
+          >
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-sm font-medium text-gray-600 mb-1">Successful</div>
+                <div className="text-sm font-medium text-gray-600 mb-1">Success</div>
                 <div className="text-3xl font-bold text-green-600">
-                  {filteredPayments.filter(p => p.status === 'Success').length}
+                  {payments.filter(p => p.status === 'Success').length}
                 </div>
               </div>
               <div className="bg-green-100 rounded-xl p-3">
@@ -209,13 +207,18 @@ function AdminPaymentsPage() {
                 </svg>
               </div>
             </div>
-          </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-yellow-500 transform hover:scale-105 transition-all duration-300">
+          </button>
+          <button
+            type="button"
+            onClick={() => setStatusFilter('Pending')}
+            aria-pressed={statusFilter === 'Pending'}
+            className={`w-full text-left bg-white rounded-2xl shadow-lg p-6 border-l-4 border-yellow-500 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${statusFilter === 'Pending' ? 'ring-2 ring-blue-400' : 'hover:shadow-xl'}`}
+          >
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-sm font-medium text-gray-600 mb-1">Pending</div>
                 <div className="text-3xl font-bold text-yellow-600">
-                  {filteredPayments.filter(p => p.status === 'Pending').length}
+                  {payments.filter(p => p.status === 'Pending').length}
                 </div>
               </div>
               <div className="bg-yellow-100 rounded-xl p-3">
@@ -224,13 +227,18 @@ function AdminPaymentsPage() {
                 </svg>
               </div>
             </div>
-          </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-red-500 transform hover:scale-105 transition-all duration-300">
+          </button>
+          <button
+            type="button"
+            onClick={() => setStatusFilter('Failed')}
+            aria-pressed={statusFilter === 'Failed'}
+            className={`w-full text-left bg-white rounded-2xl shadow-lg p-6 border-l-4 border-red-500 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${statusFilter === 'Failed' ? 'ring-2 ring-blue-400' : 'hover:shadow-xl'}`}
+          >
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-sm font-medium text-gray-600 mb-1">Failed</div>
                 <div className="text-3xl font-bold text-red-600">
-                  {filteredPayments.filter(p => p.status === 'Failed').length}
+                  {payments.filter(p => p.status === 'Failed').length}
                 </div>
               </div>
               <div className="bg-red-100 rounded-xl p-3">
@@ -239,7 +247,7 @@ function AdminPaymentsPage() {
                 </svg>
               </div>
             </div>
-          </div>
+          </button>
         </div>
 
         {/* Payments Table */}
@@ -420,7 +428,7 @@ function AdminPaymentsPage() {
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-1">Description</p>
-                <p className="text-gray-900">{selectedPayment.description || 'No description provided'}</p>
+                <p className="text-gray-900">{formatPaymentDescription(selectedPayment.description) || 'No description provided'}</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>

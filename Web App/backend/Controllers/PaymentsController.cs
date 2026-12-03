@@ -69,6 +69,34 @@ public class PaymentsController : ControllerBase
         if (student == null)
             return NotFound(new { message = "Student not found" });
 
+        if (dto.FeeStructureId.HasValue)
+        {
+            var fee = await _context.FeeStructures
+                .Include(f => f.PaymentPeriods)
+                .FirstOrDefaultAsync(f => f.Id == dto.FeeStructureId.Value && f.StudentId == studentId);
+
+            if (fee == null)
+                return BadRequest(new { message = "Fee not found for this student" });
+
+            if (dto.Amount > fee.Balance)
+                return BadRequest(new { message = "Amount exceeds the outstanding balance" });
+
+            if (fee.PaymentPeriods.Count > 0)
+            {
+                var selected = dto.SelectedPeriodIds ?? new List<int>();
+                if (selected.Count == 0)
+                    return BadRequest(new { message = "Select at least one payment period" });
+
+                var periods = fee.PaymentPeriods.Where(p => selected.Contains(p.Id)).ToList();
+                if (periods.Count != selected.Count)
+                    return BadRequest(new { message = "One or more payment periods are invalid" });
+                if (periods.Any(p => p.IsPaid))
+                    return BadRequest(new { message = "One or more selected periods are already paid" });
+                if (Math.Round(periods.Sum(p => p.Amount), 2) != Math.Round(dto.Amount, 2))
+                    return BadRequest(new { message = "Payment amount does not match the selected periods" });
+            }
+        }
+
         var payment = new Payment
         {
             StudentId = studentId,
@@ -138,38 +166,42 @@ public class PaymentsController : ControllerBase
             
             if (eventType == "source.chargeable" || eventType == "payment.paid")
             {
+                var wasAlreadySuccessful = payment.Status == "Success";
                 payment.Status = "Success";
-                payment.PaidAt = DateTime.UtcNow;
-                
-                Console.WriteLine($"[Webhook] Payment {payment.Id} marked as Success");
-                
-                if (payment.FeeStructureId.HasValue)
+                payment.PaidAt ??= DateTime.UtcNow;
+
+                if (!wasAlreadySuccessful)
                 {
-                    var selectedPeriodIds = ExtractPeriodIds(payment.Description);
-                    await AllocatePaymentToFee(payment.FeeStructureId.Value, payment.Amount, selectedPeriodIds);
-                }
-                
-                // Send payment confirmation email
-                Console.WriteLine($"[Webhook] Fetching student {payment.StudentId} for email notification");
-                var student = await _context.Students.FindAsync(payment.StudentId);
-                if (student != null)
-                {
-                    Console.WriteLine($"[Webhook] Student found: {student.FullName}, Email: {student.Email}");
-                    try
+                    Console.WriteLine($"[Webhook] Payment {payment.Id} marked as Success");
+
+                    if (payment.FeeStructureId.HasValue)
                     {
-                        Console.WriteLine($"[Webhook] Sending payment confirmation email to {student.Email}");
-                        await _emailService.SendPaymentConfirmationEmailAsync(student.Email, student.FullName, payment.Amount, payment.PaymentType);
-                        Console.WriteLine($"[Webhook] Payment confirmation email sent successfully to {student.Email}");
+                        var selectedPeriodIds = ExtractPeriodIds(payment.Description);
+                        await AllocatePaymentToFee(payment.FeeStructureId.Value, payment.Amount, selectedPeriodIds);
                     }
-                    catch (Exception emailEx)
+
+                    // Send payment confirmation email
+                    Console.WriteLine($"[Webhook] Fetching student {payment.StudentId} for email notification");
+                    var student = await _context.Students.FindAsync(payment.StudentId);
+                    if (student != null)
                     {
-                        Console.WriteLine($"[Webhook] Failed to send payment confirmation email: {emailEx.Message}");
-                        Console.WriteLine($"[Webhook] Email error stack trace: {emailEx.StackTrace}");
+                        Console.WriteLine($"[Webhook] Student found: {student.FullName}, Email: {student.Email}");
+                        try
+                        {
+                            Console.WriteLine($"[Webhook] Sending payment confirmation email to {student.Email}");
+                            await _emailService.SendPaymentConfirmationEmailAsync(student.Email, student.FullName, payment.Amount, payment.PaymentType);
+                            Console.WriteLine($"[Webhook] Payment confirmation email sent successfully to {student.Email}");
+                        }
+                        catch (Exception emailEx)
+                        {
+                            Console.WriteLine($"[Webhook] Failed to send payment confirmation email: {emailEx.Message}");
+                            Console.WriteLine($"[Webhook] Email error stack trace: {emailEx.StackTrace}");
+                        }
                     }
-                }
-                else
-                {
-                    Console.WriteLine($"[Webhook] Student not found with ID: {payment.StudentId}");
+                    else
+                    {
+                        Console.WriteLine($"[Webhook] Student not found with ID: {payment.StudentId}");
+                    }
                 }
             }
             else if (eventType == "payment.failed")
@@ -486,7 +518,7 @@ public class PaymentsController : ControllerBase
 
         if (fee == null) return;
 
-        fee.PaidAmount += amount;
+        fee.PaidAmount = Math.Min(fee.PaidAmount + amount, fee.TotalAmount);
         
         if (fee.PaidAmount >= fee.TotalAmount)
             fee.Status = "Paid";

@@ -5,6 +5,7 @@ import { authService } from '../services/api';
 import axios from 'axios';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { validateEmail, validateStudentNumber, validateName } from '../utils/validation';
+import { formatAmount } from '../utils/formatAmount';
 
 function AdminStudentsPage() {
   const navigate = useNavigate();
@@ -450,12 +451,12 @@ function AdminStudentsPage() {
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50 backdrop-blur-lg bg-opacity-90 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Student Management</h1>
               <p className="text-sm text-gray-600">View and manage all students</p>
             </div>
-            <div className="flex items-center space-x-3">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={() => setShowAddModal(true)}
                 className="px-5 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl hover:from-blue-600 hover:to-indigo-700 transition-all duration-300 flex items-center gap-2 shadow-md font-medium"
@@ -472,13 +473,13 @@ function AdminStudentsPage() {
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                Template
+                Download Template
               </button>
               <label className="px-5 py-2.5 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-xl hover:from-orange-600 hover:to-red-700 cursor-pointer transition-all duration-300 flex items-center gap-2 shadow-md font-medium">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
-                Upload
+                Import Students
                 <input type="file" accept=".csv" onChange={handleFileUpload} className="hidden" />
               </label>
             </div>
@@ -507,7 +508,7 @@ function AdminStudentsPage() {
           </div>
 
           {/* Total Students */}
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 transform hover:scale-105 transition-all duration-300">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Total Students</p>
@@ -522,7 +523,7 @@ function AdminStudentsPage() {
           </div>
 
           {/* Filtered Results */}
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 transform hover:scale-105 transition-all duration-300">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Showing</p>
@@ -669,7 +670,7 @@ function AdminStudentsPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-bold text-green-600">
-                        ₱{(student.totalPaid || 0).toLocaleString()}
+                        ₱{formatAmount(student.totalPaid)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap sticky right-0 bg-white z-10">
                         <div className="flex items-center justify-center gap-2">
@@ -807,7 +808,7 @@ function AdminStudentsPage() {
                 </div>
                 <div className="bg-purple-50 rounded-2xl p-4 border-2 border-purple-200">
                   <p className="text-sm text-gray-600 mb-1">Total Paid</p>
-                  <p className="text-2xl font-bold text-purple-600">₱{(selectedStudent.totalPaid || 0).toLocaleString()}</p>
+                  <p className="text-2xl font-bold text-purple-600">₱{formatAmount(selectedStudent.totalPaid)}</p>
                 </div>
               </div>
 

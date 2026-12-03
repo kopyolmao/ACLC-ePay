@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { feeService } from '../services/api';
 import api from '../services/api';
+import { formatAmount } from '../utils/formatAmount';
 
 export default function AdminFeesPage() {
   const [fees, setFees] = useState([]);
@@ -13,6 +14,11 @@ export default function AdminFeesPage() {
   const [uploadPreview, setUploadPreview] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [selectedFee, setSelectedFee] = useState(null);
+  const [feePeriods, setFeePeriods] = useState([]);
+  const [feePeriodsLoading, setFeePeriodsLoading] = useState(false);
+  const [showFeeModal, setShowFeeModal] = useState(false);
   
   // Filters and Pagination
   const [searchTerm, setSearchTerm] = useState('');
@@ -61,23 +67,42 @@ export default function AdminFeesPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setFormError('');
+
+    const total = parseFloat(formData.totalAmount);
+    if (!Number.isFinite(total) || total <= 0) {
+      setFormError('Total amount must be greater than zero.');
+      return;
+    }
+
+    const periodAmounts = formData.periodAmounts.map(p => ({
+      periodName: p.periodName,
+      amount: parseFloat(p.amount) || 0
+    }));
+
+    if (formData.feeType === 'Tuition') {
+      const totalCents = Math.round(total * 100);
+      const periodCents = periodAmounts.reduce((sum, p) => sum + Math.round(p.amount * 100), 0);
+      if (periodAmounts.every(p => p.amount <= 0) || periodCents !== totalCents) {
+        setFormError(
+          `Payment periods must add up to ₱${total.toFixed(2)}. Current total is ₱${(periodCents / 100).toFixed(2)}.`
+        );
+        return;
+      }
+    }
+
     try {
       setIsCreating(true);
       const payload = {
         studentId: parseInt(formData.studentId),
         feeType: formData.feeType,
         semester: formData.semester,
-        totalAmount: parseFloat(formData.totalAmount),
+        totalAmount: total,
         dueDate: formData.dueDate
       };
 
       if (formData.feeType === 'Tuition') {
-        payload.periodAmounts = formData.periodAmounts
-          .filter(p => p.amount && parseFloat(p.amount) > 0)
-          .map(p => ({
-            periodName: p.periodName,
-            amount: parseFloat(p.amount)
-          }));
+        payload.periodAmounts = periodAmounts.filter(p => p.amount > 0);
       }
 
       await feeService.createFee(payload);
@@ -98,7 +123,7 @@ export default function AdminFeesPage() {
       });
       loadData();
     } catch (error) {
-      alert('Failed to create fee: ' + error.message);
+      setFormError(error.response?.data?.message || 'Failed to create fee: ' + error.message);
     } finally {
       setIsCreating(false);
     }
@@ -345,6 +370,28 @@ export default function AdminFeesPage() {
   };
 
   const hasActiveFilters = searchTerm || filterFeeType || filterStatus || filterSemester;
+  const periodTotal = formData.periodAmounts.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+
+  const handleViewFee = async (fee) => {
+    setSelectedFee(fee);
+    setFeePeriods([]);
+    setFeePeriodsLoading(true);
+    setShowFeeModal(true);
+    try {
+      const studentFees = await feeService.getStudentFees(fee.studentId);
+      const fullFee = studentFees.find((f) => f.id === fee.id);
+      const order = { Prelim: 1, Midterm: 2, Prefinal: 3, Final: 4, 'Full Payment': 5 };
+      setFeePeriods(
+        [...(fullFee?.paymentPeriods || [])].sort(
+          (a, b) => (order[a.periodName] ?? 99) - (order[b.periodName] ?? 99)
+        )
+      );
+    } catch (error) {
+      console.error('[ViewFee] Failed to load periods:', error);
+    } finally {
+      setFeePeriodsLoading(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -359,12 +406,12 @@ export default function AdminFeesPage() {
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50 backdrop-blur-lg bg-opacity-90 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Fee Management</h1>
               <p className="text-sm text-gray-600">Create and manage student fees</p>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-2 w-full sm:w-auto">
               <button
                 onClick={downloadTemplate}
                 className="px-5 py-2.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-300 flex items-center gap-2 shadow-md font-medium"
@@ -372,17 +419,17 @@ export default function AdminFeesPage() {
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                Template
+                Download Template
               </button>
               <label className="px-5 py-2.5 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-xl hover:from-orange-600 hover:to-red-700 cursor-pointer transition-all duration-300 flex items-center gap-2 shadow-md font-medium">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
-                Upload
+                Import Fees
                 <input type="file" accept=".csv" onChange={handleFileUpload} className="hidden" />
               </label>
               <button
-                onClick={() => setShowModal(true)}
+                onClick={() => { setFormError(''); setShowModal(true); }}
                 className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 font-semibold shadow-lg transition-all duration-300 flex items-center gap-2"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -489,12 +536,13 @@ export default function AdminFeesPage() {
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Balance</th>
                   <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {filteredFees.length === 0 ? (
                   <tr>
-                    <td colSpan="8" className="px-6 py-16 text-center">
+                    <td colSpan="9" className="px-6 py-16 text-center">
                       <div className="bg-gray-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
                         <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -516,13 +564,13 @@ export default function AdminFeesPage() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">{fee.feeType}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{fee.semester}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-gray-900">
-                        ₱{fee.totalAmount.toLocaleString()}
+                        ₱{formatAmount(fee.totalAmount)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-green-600">
-                        ₱{fee.paidAmount.toLocaleString()}
+                        ₱{formatAmount(fee.paidAmount)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-orange-600">
-                        ₱{fee.balance.toLocaleString()}
+                        ₱{formatAmount(fee.balance)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-center">
                         <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(fee.status)}`}>
@@ -531,6 +579,18 @@ export default function AdminFeesPage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {new Date(fee.dueDate).toLocaleDateString()}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right">
+                        <button
+                          onClick={() => handleViewFee(fee)}
+                          title="View Fee Details"
+                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors duration-200"
+                        >
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                        </button>
                       </td>
                     </tr>
                   ))
@@ -659,6 +719,7 @@ export default function AdminFeesPage() {
                 <input
                   type="number"
                   step="0.01"
+                  min="0.01"
                   value={formData.totalAmount}
                   onChange={(e) => {
                     const total = e.target.value;
@@ -682,6 +743,9 @@ export default function AdminFeesPage() {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   required
                 />
+                {formData.feeType !== 'Tuition' && (
+                  <p className="text-xs text-gray-500 mt-1">Non-tuition fees are collected as a single Full Payment.</p>
+                )}
               </div>
 
               <div>
@@ -705,6 +769,7 @@ export default function AdminFeesPage() {
                         <input
                           type="number"
                           step="0.01"
+                          min="0"
                           value={period.amount}
                           onChange={(e) => {
                             const newPeriods = [...formData.periodAmounts];
@@ -717,7 +782,20 @@ export default function AdminFeesPage() {
                       </div>
                     ))}
                     <p className="text-xs text-gray-500 mt-2">Amounts are auto-calculated. You can manually adjust if needed.</p>
+                    <p className={`text-xs font-semibold mt-1 ${
+                      Math.round(periodTotal * 100) === Math.round((parseFloat(formData.totalAmount) || 0) * 100)
+                        ? 'text-green-600'
+                        : 'text-red-600'
+                    }`}>
+                      Periods total: ₱{periodTotal.toFixed(2)} of ₱{(parseFloat(formData.totalAmount) || 0).toFixed(2)}
+                    </p>
                   </div>
+                </div>
+              )}
+
+              {formError && (
+                <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+                  {formError}
                 </div>
               )}
 
@@ -749,6 +827,100 @@ export default function AdminFeesPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {showFeeModal && selectedFee && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={() => setShowFeeModal(false)}>
+          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-gradient-to-r from-blue-700 to-indigo-700 text-white px-6 py-4 flex justify-between items-center">
+              <div>
+                <h2 className="text-2xl font-bold">Fee Details</h2>
+                <p className="text-sm text-blue-100">{selectedFee.studentName} · {selectedFee.studentNumber}</p>
+              </div>
+              <button onClick={() => setShowFeeModal(false)} className="text-2xl hover:text-gray-200">×</button>
+            </div>
+
+            <div className="p-6">
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                <div className="rounded-xl bg-gray-50 p-4">
+                  <p className="text-xs font-semibold uppercase text-gray-500">Fee Type</p>
+                  <p className="text-lg font-bold text-gray-900">{selectedFee.feeType}</p>
+                </div>
+                <div className="rounded-xl bg-gray-50 p-4">
+                  <p className="text-xs font-semibold uppercase text-gray-500">Semester</p>
+                  <p className="text-lg font-bold text-gray-900">{selectedFee.semester}</p>
+                </div>
+                <div className="rounded-xl bg-blue-50 p-4">
+                  <p className="text-xs font-semibold uppercase text-gray-500">Total Assessment</p>
+                  <p className="text-lg font-bold text-gray-900">₱{formatAmount(selectedFee.totalAmount)}</p>
+                </div>
+                <div className="rounded-xl bg-green-50 p-4">
+                  <p className="text-xs font-semibold uppercase text-gray-500">Total Paid</p>
+                  <p className="text-lg font-bold text-green-600">₱{formatAmount(selectedFee.paidAmount)}</p>
+                </div>
+                <div className="rounded-xl bg-orange-50 p-4">
+                  <p className="text-xs font-semibold uppercase text-gray-500">Outstanding Balance</p>
+                  <p className="text-lg font-bold text-orange-600">₱{formatAmount(selectedFee.balance)}</p>
+                </div>
+                <div className="rounded-xl bg-gray-50 p-4">
+                  <p className="text-xs font-semibold uppercase text-gray-500">Status</p>
+                  <p className={`text-lg font-bold ${selectedFee.status === 'Paid' ? 'text-green-600' : selectedFee.status === 'Partial' ? 'text-yellow-600' : 'text-red-600'}`}>
+                    {selectedFee.status}
+                  </p>
+                </div>
+              </div>
+
+              <h3 className="text-lg font-bold text-gray-900 mb-3">Payment Periods</h3>
+              {feePeriodsLoading ? (
+                <p className="text-sm text-gray-500 bg-gray-50 rounded-xl p-4">Loading payment periods...</p>
+              ) : feePeriods.length === 0 ? (
+                <p className="text-sm text-gray-500 bg-gray-50 rounded-xl p-4">
+                  No payment periods recorded. This fee can be settled as one full payment.
+                </p>
+              ) : (
+                <div className="overflow-x-auto border border-gray-200 rounded-xl">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Period</th>
+                        <th className="px-4 py-3 text-right text-xs font-semibold uppercase text-gray-500">Amount</th>
+                        <th className="px-4 py-3 text-center text-xs font-semibold uppercase text-gray-500">Status</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Paid On</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {feePeriods.map((period) => (
+                        <tr key={period.id}>
+                          <td className="px-4 py-3 text-sm font-medium text-gray-900">{period.periodName}</td>
+                          <td className="px-4 py-3 text-sm text-right text-gray-900">₱{formatAmount(period.amount)}</td>
+                          <td className="px-4 py-3 text-center">
+                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                              period.isPaid ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                            }`}>
+                              {period.isPaid ? 'Paid' : 'Unpaid'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-sm text-gray-600">
+                            {period.isPaid && period.paidAt ? new Date(period.paidAt).toLocaleDateString() : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-gray-50 px-6 py-4 rounded-b-2xl flex justify-end">
+              <button
+                onClick={() => setShowFeeModal(false)}
+                className="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 font-medium"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -789,12 +961,12 @@ export default function AdminFeesPage() {
                         </td>
                         <td className="border px-4 py-2">{row.feeType}</td>
                         <td className="border px-4 py-2">{row.semester}</td>
-                        <td className="border px-4 py-2 text-right">₱{parseFloat(row.totalAmount).toLocaleString()}</td>
+                        <td className="border px-4 py-2 text-right">₱{formatAmount(row.totalAmount)}</td>
                         <td className="border px-4 py-2">{row.dueDate}</td>
-                        <td className="border px-4 py-2 text-right">{row.prelim ? `₱${parseFloat(row.prelim).toLocaleString()}` : '-'}</td>
-                        <td className="border px-4 py-2 text-right">{row.midterm ? `₱${parseFloat(row.midterm).toLocaleString()}` : '-'}</td>
-                        <td className="border px-4 py-2 text-right">{row.prefinal ? `₱${parseFloat(row.prefinal).toLocaleString()}` : '-'}</td>
-                        <td className="border px-4 py-2 text-right">{row.final ? `₱${parseFloat(row.final).toLocaleString()}` : '-'}</td>
+                        <td className="border px-4 py-2 text-right">{row.prelim ? `₱${formatAmount(row.prelim)}` : '-'}</td>
+                        <td className="border px-4 py-2 text-right">{row.midterm ? `₱${formatAmount(row.midterm)}` : '-'}</td>
+                        <td className="border px-4 py-2 text-right">{row.prefinal ? `₱${formatAmount(row.prefinal)}` : '-'}</td>
+                        <td className="border px-4 py-2 text-right">{row.final ? `₱${formatAmount(row.final)}` : '-'}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -1,0 +1,3 @@
+Start commands for later (two terminals):
+cd "Web App/backend"; $env:DOTNET_ROLL_FORWARD='Major'; dotnet run
+cd "Web App/frontend"; npm run dev

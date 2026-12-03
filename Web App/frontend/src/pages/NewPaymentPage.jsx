@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { paymentService, authService, feeService } from '../services/api';
+import { formatAmount } from '../utils/formatAmount';
 
 function NewPaymentPage() {
   const navigate = useNavigate();
@@ -139,6 +140,10 @@ function NewPaymentPage() {
   }
 
   const unpaidPeriods = fee.paymentPeriods.filter(p => !p.isPaid);
+  const periodOrder = { Prelim: 1, Midterm: 2, Prefinal: 3, Final: 4, 'Full Payment': 5 };
+  const orderedPeriods = [...fee.paymentPeriods].sort(
+    (a, b) => (periodOrder[a.periodName] ?? 99) - (periodOrder[b.periodName] ?? 99)
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
@@ -165,12 +170,12 @@ function NewPaymentPage() {
             <p className="text-blue-100 mb-6">{fee.semester}</p>
             <div className="grid grid-cols-2 gap-6">
               <div className="bg-white bg-opacity-20 backdrop-blur-lg rounded-2xl p-4">
-                <p className="text-blue-100 text-sm mb-1">Total Amount</p>
-                <p className="text-3xl font-bold">₱{fee.totalAmount.toLocaleString()}</p>
+                <p className="text-blue-100 text-sm mb-1">Total Assessment</p>
+                <p className="text-3xl font-bold">₱{formatAmount(fee.totalAmount)}</p>
               </div>
               <div className="bg-white bg-opacity-20 backdrop-blur-lg rounded-2xl p-4">
-                <p className="text-blue-100 text-sm mb-1">Remaining Balance</p>
-                <p className="text-3xl font-bold">₱{fee.balance.toLocaleString()}</p>
+                <p className="text-blue-100 text-sm mb-1">Outstanding Balance</p>
+                <p className="text-3xl font-bold">₱{formatAmount(fee.balance)}</p>
               </div>
             </div>
           </div>
@@ -184,57 +189,53 @@ function NewPaymentPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                 </svg>
               </div>
-              <h3 className="text-2xl font-bold text-gray-900">Select Payment Period(s)</h3>
+              <h3 className="text-2xl font-bold text-gray-900">Select Payment Period</h3>
             </div>
             <div className="space-y-4">
-              {['Prelim', 'Midterm', 'Prefinal', 'Final'].map((periodName) => {
-                const period = fee.paymentPeriods.find(p => p.periodName === periodName);
-                if (!period) return null;
-                return (
-                  <label
-                    key={period.id}
-                    className={`flex items-center justify-between p-5 rounded-2xl border-2 transition-all duration-300 ${
-                      period.isPaid
-                        ? 'bg-green-50 border-green-300 cursor-not-allowed shadow-sm'
-                        : selectedPeriods.includes(period.id)
-                        ? 'bg-blue-50 border-blue-500 cursor-pointer shadow-lg transform scale-105'
-                        : 'bg-white border-gray-300 hover:border-blue-400 hover:shadow-md cursor-pointer'
-                    }`}
-                  >
-                    <div className="flex items-center gap-4">
-                      <input
-                        type="checkbox"
-                        checked={period.isPaid || selectedPeriods.includes(period.id)}
-                        onChange={() => !period.isPaid && togglePeriod(period.id)}
-                        disabled={period.isPaid}
-                        className="w-6 h-6 text-blue-600 rounded-lg cursor-pointer"
-                      />
-                      <div>
-                        <p className="font-bold text-lg text-gray-900">{period.periodName}</p>
-                        {period.isPaid && (
-                          <p className="text-sm text-green-600 flex items-center gap-1">
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                            Paid on {new Date(period.paidAt).toLocaleDateString()}
-                          </p>
-                        )}
-                      </div>
+              {orderedPeriods.map((period) => (
+                <label
+                  key={period.id}
+                  className={`flex items-center justify-between p-5 rounded-2xl border-2 transition-all duration-300 ${
+                    period.isPaid
+                      ? 'bg-green-50 border-green-300 cursor-not-allowed shadow-sm'
+                      : selectedPeriods.includes(period.id)
+                      ? 'bg-blue-50 border-blue-500 cursor-pointer shadow-lg transform scale-105'
+                      : 'bg-white border-gray-300 hover:border-blue-400 hover:shadow-md cursor-pointer'
+                  }`}
+                >
+                  <div className="flex items-center gap-4">
+                    <input
+                      type="checkbox"
+                      checked={period.isPaid || selectedPeriods.includes(period.id)}
+                      onChange={() => !period.isPaid && togglePeriod(period.id)}
+                      disabled={period.isPaid}
+                      className="w-6 h-6 text-blue-600 rounded-lg cursor-pointer"
+                    />
+                    <div>
+                      <p className="font-bold text-lg text-gray-900">{period.periodName}</p>
+                      {period.isPaid && (
+                        <p className="text-sm text-green-600 flex items-center gap-1">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                          </svg>
+                          Paid on {new Date(period.paidAt).toLocaleDateString()}
+                        </p>
+                      )}
                     </div>
-                    <p className={`font-bold text-2xl ${
-                      period.isPaid ? 'text-green-600 line-through' : 'text-gray-900'
-                    }`}>
-                      ₱{period.amount.toLocaleString()}
-                    </p>
-                  </label>
-                );
-              })}
+                  </div>
+                  <p className={`font-bold text-2xl ${
+                    period.isPaid ? 'text-green-600 line-through' : 'text-gray-900'
+                  }`}>
+                    ₱{formatAmount(period.amount)}
+                  </p>
+                </label>
+              ))}
 
               {unpaidPeriods.length > 1 && (
                 <label
                   className={`flex items-center justify-between p-5 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
                     selectedPeriods.length === unpaidPeriods.length
-                      ? 'bg-gradient-to-r from-purple-50 to-pink-50 border-purple-500 shadow-lg transform scale-105'
+                      ? 'bg-gradient-to-r from-blue-50 to-blue-100 border-purple-500 shadow-lg transform scale-105'
                       : 'bg-gradient-to-r from-gray-50 to-gray-100 border-gray-300 hover:border-purple-400 hover:shadow-md'
                   }`}
                 >
@@ -255,7 +256,7 @@ function NewPaymentPage() {
                       <p className="text-sm text-gray-600">Pay all remaining periods</p>
                     </div>
                   </div>
-                  <p className="font-bold text-2xl text-purple-600">₱{fee.balance.toLocaleString()}</p>
+                  <p className="font-bold text-2xl text-purple-600">₱{formatAmount(fee.balance)}</p>
                 </label>
               )}
             </div>
@@ -273,7 +274,7 @@ function NewPaymentPage() {
           <div className="bg-white rounded-2xl shadow-xl p-8">
             <div className="flex justify-between items-center mb-6 pb-6 border-b-2 border-gray-200">
               <span className="text-xl font-bold text-gray-700">Total to Pay:</span>
-              <span className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">₱{calculateTotal().toLocaleString()}</span>
+              <span className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">₱{formatAmount(calculateTotal())}</span>
             </div>
             <button
               type="submit"
@@ -314,12 +315,12 @@ function NewPaymentPage() {
                         </svg>
                         {p.periodName}
                       </span>
-                      <span className="font-bold text-lg">₱{p.amount.toLocaleString()}</span>
+                      <span className="font-bold text-lg">₱{formatAmount(p.amount)}</span>
                     </div>
                   ))}
                 <div className="border-t-2 border-gray-300 pt-3 mt-3 flex justify-between font-bold text-xl">
                   <span className="text-gray-900">Total:</span>
-                  <span className="text-blue-600">₱{calculateTotal().toLocaleString()}</span>
+                  <span className="text-blue-600">₱{formatAmount(calculateTotal())}</span>
                 </div>
               </div>
               <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 flex items-start gap-3">

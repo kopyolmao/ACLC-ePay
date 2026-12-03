@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService, paymentService } from '../services/api';
+import { formatPaymentDescription } from '../utils/formatPaymentDescription';
 
 function AdminDashboardPage() {
   const navigate = useNavigate();
@@ -116,7 +117,11 @@ function AdminDashboardPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-xl shadow-lg p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-gray-100">
+          <button
+            type="button"
+            onClick={() => navigate('/admin/students')}
+            className="w-full text-left bg-white rounded-xl shadow-lg p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          >
             <div className="flex items-center">
               <div className="flex-shrink-0 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 shadow-md">
                 <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -128,9 +133,13 @@ function AdminDashboardPage() {
                 <p className="text-2xl font-bold text-gray-900">{stats.totalStudents}</p>
               </div>
             </div>
-          </div>
+          </button>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-gray-100">
+          <button
+            type="button"
+            onClick={() => navigate('/admin/payments')}
+            className="w-full text-left bg-white rounded-xl shadow-lg p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          >
             <div className="flex items-center">
               <div className="flex-shrink-0 bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-3 shadow-md">
                 <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -142,9 +151,13 @@ function AdminDashboardPage() {
                 <p className="text-2xl font-bold text-gray-900">{formatCurrency(stats.totalAmount)}</p>
               </div>
             </div>
-          </div>
+          </button>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-gray-100">
+          <button
+            type="button"
+            onClick={() => navigate('/admin/payments')}
+            className="w-full text-left bg-white rounded-xl shadow-lg p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          >
             <div className="flex items-center">
               <div className="flex-shrink-0 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-3 shadow-md">
                 <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -156,9 +169,13 @@ function AdminDashboardPage() {
                 <p className="text-2xl font-bold text-gray-900">{stats.totalPayments}</p>
               </div>
             </div>
-          </div>
+          </button>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-gray-100">
+          <button
+            type="button"
+            onClick={() => navigate('/admin/payments')}
+            className="w-full text-left bg-white rounded-xl shadow-lg p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          >
             <div className="flex items-center">
               <div className="flex-shrink-0 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-xl p-3 shadow-md">
                 <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -170,7 +187,7 @@ function AdminDashboardPage() {
                 <p className="text-2xl font-bold text-gray-900">{stats.pendingPayments}</p>
               </div>
             </div>
-          </div>
+          </button>
         </div>
 
         {/* Payment Status Overview */}
@@ -179,7 +196,7 @@ function AdminDashboardPage() {
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Payment Status</h3>
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Successful</span>
+                <span className="text-sm text-gray-600">Success</span>
                 <span className="text-sm font-semibold text-green-600">{stats.successPayments}</span>
               </div>
               <div className="flex justify-between items-center">
@@ -195,27 +212,13 @@ function AdminDashboardPage() {
 
           <div className="bg-white rounded-xl shadow-lg p-6 lg:col-span-2 border border-gray-100">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <button
-                onClick={() => navigate('/admin/payments')}
-                className="p-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl shadow-md hover:from-blue-600 hover:to-blue-700 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-lg"
-              >
-                <div className="font-semibold">View All Payments</div>
-                <div className="text-sm text-blue-100 mt-1">Manage and filter payments</div>
-              </button>
-              <button
-                onClick={() => navigate('/admin/students')}
-                className="p-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl shadow-md hover:from-green-600 hover:to-emerald-700 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-lg"
-              >
-                <div className="font-semibold">View All Students</div>
-                <div className="text-sm text-green-100 mt-1">Student management</div>
-              </button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <button
                 onClick={() => navigate('/admin/fees')}
-                className="p-4 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-xl shadow-md hover:from-purple-600 hover:to-indigo-700 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-lg"
+                className="p-4 bg-gradient-to-r from-accent-500 to-accent-600 text-white rounded-xl shadow-md hover:from-accent-600 hover:to-accent-700 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-lg"
               >
                 <div className="font-semibold">Fee Management</div>
-                <div className="text-sm text-purple-100 mt-1">Create and manage fees</div>
+                <div className="text-sm text-white/80 mt-1">Create and manage fees</div>
               </button>
               <button
                 onClick={() => window.location.reload()}
@@ -323,7 +326,7 @@ function AdminDashboardPage() {
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-1">Description</p>
-                <p className="text-gray-900">{selectedPayment.description || 'No description provided'}</p>
+                <p className="text-gray-900">{formatPaymentDescription(selectedPayment.description) || 'No description provided'}</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>

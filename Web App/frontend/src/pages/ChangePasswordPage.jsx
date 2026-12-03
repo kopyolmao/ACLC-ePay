@@ -8,7 +8,7 @@ import { getPasswordStrength } from '../utils/validation';
 function ChangePasswordPage() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    oldPassword: 'stud123',
+    oldPassword: '',
     newPassword: '',
     confirmPassword: ''
   });
@@ -79,12 +79,12 @@ function ChangePasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-500 via-red-500 to-pink-500 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#14225A] via-[#1A2A66] to-[#0F1B47] flex items-center justify-center p-4">
       <div className="max-w-md w-full">
         <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-8 border border-white/20">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-100 rounded-full mb-4">
-              <svg className="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+              <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
             </div>
@@ -98,11 +98,14 @@ function ChangePasswordPage() {
                 Current Password
               </label>
               <input
-                type="text"
+                type={showPasswords ? 'text' : 'password'}
                 name="oldPassword"
+                autoComplete="current-password"
+                placeholder="Enter current password"
                 value={formData.oldPassword}
-                readOnly
-                className="w-full px-4 py-3 bg-gray-100 border-2 border-gray-200 rounded-xl text-gray-500 cursor-not-allowed"
+                onChange={handleChange}
+                required
+                className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
               />
             </div>
 
@@ -117,7 +120,7 @@ function ChangePasswordPage() {
                 value={formData.newPassword}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all"
+                className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
               />
               <PasswordStrengthIndicator password={formData.newPassword} />
             </div>
@@ -133,7 +136,7 @@ function ChangePasswordPage() {
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all"
+                className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
               />
             </div>
 
@@ -143,7 +146,7 @@ function ChangePasswordPage() {
                 id="showPasswords"
                 checked={showPasswords}
                 onChange={() => setShowPasswords(!showPasswords)}
-                className="w-4 h-4 text-orange-600 rounded focus:ring-orange-500"
+                className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
               />
               <label htmlFor="showPasswords" className="ml-2 text-sm text-gray-700">
                 Show passwords
@@ -159,7 +162,7 @@ function ChangePasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-orange-600 to-red-600 text-white py-4 rounded-xl font-bold text-lg hover:from-orange-700 hover:to-red-700 transition-all duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-gradient-to-r from-blue-700 to-blue-800 text-white py-4 rounded-xl font-bold text-lg hover:from-blue-800 hover:to-blue-900 transition-all duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <span className="flex items-center justify-center">
