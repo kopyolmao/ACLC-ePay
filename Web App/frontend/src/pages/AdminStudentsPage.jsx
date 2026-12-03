@@ -447,36 +447,36 @@ function AdminStudentsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-full">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 backdrop-blur-lg bg-opacity-90 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto pl-16 pr-4 sm:pr-6 lg:px-8 py-4">
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Student Management</h1>
-              <p className="text-sm text-gray-600">View and manage all students</p>
+              <h1 className="text-2xl font-bold text-gray-900">Student Management</h1>
+              <p className="text-sm text-gray-500">View and manage all students</p>
             </div>
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={() => setShowAddModal(true)}
-                className="px-5 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl hover:from-blue-600 hover:to-indigo-700 transition-all duration-300 flex items-center gap-2 shadow-md font-medium"
+                className="px-4 py-2 bg-[#14225A] text-white rounded-xl hover:bg-[#0F1B47] transition-colors flex items-center gap-2 text-sm font-semibold"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
                 Add Student
               </button>
               <button
                 onClick={downloadTemplate}
-                className="px-5 py-2.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-300 flex items-center gap-2 shadow-md font-medium"
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors flex items-center gap-2 text-sm font-semibold"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 Download Template
               </button>
-              <label className="px-5 py-2.5 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-xl hover:from-orange-600 hover:to-red-700 cursor-pointer transition-all duration-300 flex items-center gap-2 shadow-md font-medium">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <label className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors flex items-center gap-2 text-sm font-semibold">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
                 Import Students
@@ -487,64 +487,46 @@ function AdminStudentsPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Search and Stats */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-px bg-gray-100 rounded-2xl border border-gray-200 overflow-hidden mb-6">
           {/* Search */}
-          <div className="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6">
-            <label className="block text-sm font-semibold text-gray-700 mb-3">Search Students</label>
+          <div className="lg:col-span-2 bg-white p-6">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Search Students</label>
             <div className="relative">
               <input
                 type="text"
                 placeholder="Search by name, student number, or email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all duration-200 outline-none"
+                className="w-full pl-11 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] outline-none"
               />
-              <svg className="w-6 h-6 text-gray-400 absolute left-4 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 text-gray-400 absolute left-4 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
           </div>
 
           {/* Total Students */}
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 transition-all duration-300">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600 mb-1">Total Students</p>
-                <p className="text-3xl font-bold text-gray-900">{students.length}</p>
-              </div>
-              <div className="bg-blue-100 rounded-xl p-3">
-                <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-              </div>
-            </div>
+          <div className="bg-white p-6">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Students</p>
+            <p className="mt-1 text-2xl font-bold text-gray-900">{students.length}</p>
           </div>
 
           {/* Filtered Results */}
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 transition-all duration-300">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600 mb-1">Showing</p>
-                <p className="text-3xl font-bold text-green-600">{filteredStudents.length}</p>
-              </div>
-              <div className="bg-green-100 rounded-xl p-3">
-                <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-            </div>
+          <div className="bg-white p-6">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Showing</p>
+            <p className="mt-1 text-2xl font-bold text-gray-900">{filteredStudents.length}</p>
           </div>
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-gray-900">Filters</h3>
             <button
               onClick={clearFilters}
-              className="text-sm text-gray-700 hover:text-blue-700 font-medium flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-all duration-200"
+              className="text-sm text-gray-700 hover:text-gray-900 font-semibold flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -552,14 +534,14 @@ function AdminStudentsPage() {
               Reset
             </button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Course Filter */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-3">Course</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Course</label>
               <select
                 value={courseFilter}
                 onChange={(e) => setCourseFilter(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all duration-200 text-gray-700 font-medium"
+                className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] outline-none text-gray-700"
               >
                 <option value="">All Courses</option>
                 {uniqueCourses.map((course) => (
@@ -569,11 +551,11 @@ function AdminStudentsPage() {
             </div>
             {/* Year Level Filter */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-3">Year Level</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Year Level</label>
               <select
                 value={yearLevelFilter}
                 onChange={(e) => setYearLevelFilter(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all duration-200 text-gray-700 font-medium"
+                className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] outline-none text-gray-700"
               >
                 <option value="">All Year Levels</option>
                 {uniqueYearLevels.map((yearLevel) => (
@@ -583,11 +565,11 @@ function AdminStudentsPage() {
             </div>
             {/* Payment Status Filter */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-3">Payment Status</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Payment Status</label>
               <select
                 value={paymentStatusFilter}
                 onChange={(e) => setPaymentStatusFilter(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all duration-200 text-gray-700 font-medium"
+                className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] outline-none text-gray-700"
               >
                 <option value="">All Statuses</option>
                 <option value="Paid">Paid</option>
@@ -597,11 +579,11 @@ function AdminStudentsPage() {
             </div>
             {/* Tuition Balance Filter */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-3">Tuition Balance</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Tuition Balance</label>
               <select
                 value={balanceFilter}
                 onChange={(e) => setBalanceFilter(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all duration-200 text-gray-700 font-medium"
+                className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] outline-none text-gray-700"
               >
                 <option value="">All Balances</option>
                 <option value="over50000">Over ₱50,000</option>
@@ -613,11 +595,11 @@ function AdminStudentsPage() {
         </div>
 
         {/* Students Table */}
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
           {loading ? (
             <div className="p-16 text-center">
-              <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
-              <div className="text-gray-600 font-semibold">Loading students...</div>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-[#14225A] mx-auto mb-4"></div>
+              <div className="text-sm font-semibold text-gray-500">Loading students...</div>
             </div>
           ) : filteredStudents.length === 0 ? (
             <div className="p-16 text-center">
@@ -630,28 +612,28 @@ function AdminStudentsPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gradient-to-r from-blue-50 to-indigo-50">
+              <table className="min-w-full divide-y divide-gray-100">
+                <thead className="border-b border-gray-100">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase sticky left-0 bg-gradient-to-r from-blue-50 to-indigo-50 z-10">Student Info</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Course & Year</th>
-                    <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Tuition Records</th>
-                    <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Paid Payments</th>
-                    <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Total Paid</th>
-                    <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase sticky right-0 bg-gradient-to-r from-blue-50 to-indigo-50 z-10">Actions</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 sticky left-0 bg-gray-50 z-10">Student Info</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Course & Year</th>
+                    <th className="px-6 py-3 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">Tuition Records</th>
+                    <th className="px-6 py-3 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">Paid Payments</th>
+                    <th className="px-6 py-3 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">Total Paid</th>
+                    <th className="px-6 py-3 text-center text-xs font-semibold uppercase tracking-wide text-gray-500 sticky right-0 bg-gray-50 z-10">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-white divide-y divide-gray-100">
                   {currentStudents.map((student) => (
-                    <tr key={student.id} className="hover:bg-blue-50 transition-colors duration-150">
+                    <tr key={student.id} className="hover:bg-gray-50 transition-colors duration-150">
                       <td className="px-6 py-4 sticky left-0 bg-white z-10">
                         <div className="flex items-center gap-3">
-                          <div className="flex-shrink-0 h-12 w-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
+                          <div className="flex-shrink-0 h-12 w-12 bg-[#14225A] rounded-full flex items-center justify-center text-white font-bold text-lg">
                             {student.fullName?.charAt(0)}
                           </div>
                           <div className="min-w-0">
                             <div className="text-sm font-bold text-gray-900 truncate">{student.fullName}</div>
-                            <div className="text-xs text-blue-600 font-semibold">USN: {student.studentNumber}</div>
+                            <div className="text-xs text-[#14225A] font-semibold">USN: {student.studentNumber}</div>
                           </div>
                         </div>
                       </td>
@@ -660,23 +642,23 @@ function AdminStudentsPage() {
                         <div className="text-xs text-gray-600">{student.yearLevel || <span className="text-gray-400 italic">Not set</span>}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-center">
-                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">
+                        <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-semibold">
                           {student.tuitionRecords || 0}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-center">
-                        <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-semibold">
+                        <span className="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-sm font-semibold">
                           {student.paidPayments || 0}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-bold text-green-600">
+                      <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-bold text-emerald-600">
                         ₱{formatAmount(student.totalPaid)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap sticky right-0 bg-white z-10">
                         <div className="flex items-center justify-center gap-2">
                           <button
                             onClick={() => navigate(`/admin/students/${student.id}/history`)}
-                            className="p-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-all duration-200 shadow-sm"
+                            className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
                             title="View Complete History"
                           >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -685,7 +667,7 @@ function AdminStudentsPage() {
                           </button>
                           <button
                             onClick={() => openStudentModal(student)}
-                            className="p-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-all duration-200 shadow-sm"
+                            className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
                             title="Quick View"
                           >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -695,7 +677,7 @@ function AdminStudentsPage() {
                           </button>
                           <button
                             onClick={() => openEditModal(student)}
-                            className="p-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-all duration-200 shadow-sm"
+                            className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
                             title="Edit Student"
                           >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -714,16 +696,16 @@ function AdminStudentsPage() {
 
         {/* Pagination */}
         {!loading && filteredStudents.length > 0 && (
-          <div className="bg-white rounded-2xl shadow-lg p-6 mt-6">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-700">
-                Showing <span className="font-semibold">{indexOfFirstItem + 1}</span> to <span className="font-semibold">{Math.min(indexOfLastItem, filteredStudents.length)}</span> of <span className="font-semibold">{filteredStudents.length}</span> students
+          <div className="bg-white rounded-2xl border border-gray-200 p-4 mt-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="text-sm text-gray-600">
+                Showing <span className="font-semibold text-gray-900">{indexOfFirstItem + 1}</span> to <span className="font-semibold text-gray-900">{Math.min(indexOfLastItem, filteredStudents.length)}</span> of <span className="font-semibold text-gray-900">{filteredStudents.length}</span> students
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={prevPage}
                   disabled={currentPage === 1}
-                  className="px-4 py-2 border-2 border-gray-300 rounded-xl hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 font-medium"
+                  className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Previous
                 </button>
@@ -739,10 +721,10 @@ function AdminStudentsPage() {
                         <button
                           key={pageNumber}
                           onClick={() => paginate(pageNumber)}
-                          className={`px-4 py-2 rounded-xl font-medium transition-all duration-300 ${
+                          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
                             currentPage === pageNumber
-                              ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg'
-                              : 'border-2 border-gray-300 hover:bg-gray-50'
+                              ? 'bg-[#14225A] text-white'
+                              : 'border border-gray-300 hover:bg-gray-50'
                           }`}
                         >
                           {pageNumber}
@@ -760,7 +742,7 @@ function AdminStudentsPage() {
                 <button
                   onClick={nextPage}
                   disabled={currentPage === totalPages}
-                  className="px-4 py-2 border-2 border-gray-300 rounded-xl hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 font-medium"
+                  className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Next
                 </button>
@@ -773,21 +755,20 @@ function AdminStudentsPage() {
       {/* Student Details Modal */}
       {showModal && selectedStudent && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={closeModal}>
-          <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-700 text-white p-8 rounded-t-3xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-32 -mt-32"></div>
+          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-[#14225A] text-white p-8 rounded-t-2xl">
               <div className="relative z-10">
                 <div className="flex justify-between items-start">
                   <div className="flex items-center gap-4">
-                    <div className="bg-white bg-opacity-20 backdrop-blur-lg text-white rounded-2xl w-20 h-20 flex items-center justify-center font-bold text-4xl shadow-lg">
+                    <div className="bg-white/10 text-white rounded-2xl w-20 h-20 flex items-center justify-center font-bold text-4xl">
                       {selectedStudent.fullName?.charAt(0)}
                     </div>
                     <div>
                       <h2 className="text-3xl font-bold mb-1">{selectedStudent.fullName}</h2>
-                      <p className="text-blue-100 text-lg">{selectedStudent.studentNumber}</p>
+                      <p className="text-white/70 text-lg">{selectedStudent.studentNumber}</p>
                     </div>
                   </div>
-                  <button onClick={closeModal} className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-2 transition-all duration-200">
+                  <button onClick={closeModal} className="text-white hover:bg-white/10 rounded-full p-2 transition-colors">
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -798,17 +779,17 @@ function AdminStudentsPage() {
             <div className="p-8">
               {/* Stats Cards */}
               <div className="grid grid-cols-3 gap-4 mb-6">
-                <div className="bg-blue-50 rounded-2xl p-4 border-2 border-blue-200">
+                <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Tuition Records</p>
-                  <p className="text-3xl font-bold text-blue-600">{selectedStudent.tuitionRecords || 0}</p>
+                  <p className="text-3xl font-bold text-gray-900">{selectedStudent.tuitionRecords || 0}</p>
                 </div>
-                <div className="bg-green-50 rounded-2xl p-4 border-2 border-green-200">
+                <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Paid Payments</p>
-                  <p className="text-3xl font-bold text-green-600">{selectedStudent.paidPayments || 0}</p>
+                  <p className="text-3xl font-bold text-emerald-600">{selectedStudent.paidPayments || 0}</p>
                 </div>
-                <div className="bg-purple-50 rounded-2xl p-4 border-2 border-purple-200">
+                <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Total Paid</p>
-                  <p className="text-2xl font-bold text-purple-600">₱{formatAmount(selectedStudent.totalPaid)}</p>
+                  <p className="text-2xl font-bold text-emerald-600">₱{formatAmount(selectedStudent.totalPaid)}</p>
                 </div>
               </div>
 
@@ -824,8 +805,8 @@ function AdminStudentsPage() {
                     <p className="text-sm text-gray-600 mb-1">Role</p>
                     <span className={`px-3 py-1 inline-flex text-sm font-semibold rounded-full ${
                       selectedStudent.role?.toLowerCase() === 'admin' 
-                        ? 'bg-purple-100 text-purple-800' 
-                        : 'bg-blue-100 text-blue-800'
+                        ? 'bg-amber-100 text-amber-800' 
+                        : 'bg-gray-100 text-gray-700'
                     }`}>
                       {selectedStudent.role}
                     </span>
@@ -854,14 +835,14 @@ function AdminStudentsPage() {
                 </div>
               </div>
             </div>
-            <div className="bg-gray-50 p-6 rounded-b-3xl flex justify-end space-x-3">
+            <div className="bg-gray-50 p-6 rounded-b-2xl flex justify-end space-x-3">
               <button
                 onClick={() => navigate(`/admin/students/${selectedStudent.id}/history`)}
-                className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl hover:from-purple-700 hover:to-indigo-700 transition-all duration-300 font-semibold shadow-lg"
+                className="px-5 py-2.5 bg-[#14225A] text-white rounded-xl hover:bg-[#0F1B47] transition-colors font-semibold"
               >
                 View Full Details
               </button>
-              <button onClick={closeModal} className="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-all duration-200 font-semibold">
+              <button onClick={closeModal} className="px-5 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors font-semibold">
                 Close
               </button>
             </div>
@@ -872,24 +853,23 @@ function AdminStudentsPage() {
       {/* Edit Student Modal */}
       {showEditModal && selectedStudent && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
             {/* Header */}
-            <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-700 text-white p-8 rounded-t-3xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-32 -mt-32"></div>
+            <div className="bg-[#14225A] text-white p-8 rounded-t-2xl">
               <div className="relative z-10">
                 <div className="flex justify-between items-start">
                   <div className="flex items-center gap-4">
-                    <div className="bg-white bg-opacity-20 backdrop-blur-lg text-white rounded-2xl w-20 h-20 flex items-center justify-center font-bold text-4xl shadow-lg">
+                    <div className="bg-white/10 text-white rounded-2xl w-20 h-20 flex items-center justify-center font-bold text-4xl">
                       {selectedStudent.fullName?.charAt(0)}
                     </div>
                     <div>
                       <h2 className="text-3xl font-bold mb-1">Edit Student</h2>
-                      <p className="text-blue-100 text-lg">{selectedStudent.studentNumber} • {selectedStudent.fullName}</p>
+                      <p className="text-white/70 text-lg">{selectedStudent.studentNumber} • {selectedStudent.fullName}</p>
                     </div>
                   </div>
                   <button 
                     onClick={() => setShowEditModal(false)} 
-                    className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-2 transition-all duration-200"
+                    className="text-white hover:bg-white/10 rounded-full p-2 transition-colors"
                   >
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -904,8 +884,8 @@ function AdminStudentsPage() {
               <div className="space-y-6">
                 {/* Personal Information Section */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b-2 border-blue-200 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b border-gray-200 flex items-center gap-2">
+                    <svg className="w-5 h-5 text-[#14225A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                     Personal Information
@@ -924,8 +904,8 @@ function AdminStudentsPage() {
                             setValidationErrors(newErrors);
                           }
                         }}
-                        className={`w-full px-4 py-3 bg-gray-50 border-2 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all duration-200 ${
-                          validationErrors.fullName ? 'border-red-500' : 'border-gray-200 focus:border-blue-500'
+                        className={`w-full px-4 py-3 bg-white border rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:bg-white outline-none transition-all duration-200 ${
+                          validationErrors.fullName ? 'border-red-500' : 'border-gray-300 focus:border-[#14225A]'
                         }`}
                         required
                       />
@@ -946,8 +926,8 @@ function AdminStudentsPage() {
                             setValidationErrors(newErrors);
                           }
                         }}
-                        className={`w-full px-4 py-3 bg-gray-50 border-2 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all duration-200 ${
-                          validationErrors.email ? 'border-red-500' : 'border-gray-200 focus:border-blue-500'
+                        className={`w-full px-4 py-3 bg-white border rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:bg-white outline-none transition-all duration-200 ${
+                          validationErrors.email ? 'border-red-500' : 'border-gray-300 focus:border-[#14225A]'
                         }`}
                         required
                       />
@@ -960,8 +940,8 @@ function AdminStudentsPage() {
 
                 {/* Academic Information Section */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b-2 border-purple-200 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b border-gray-200 flex items-center gap-2">
+                    <svg className="w-5 h-5 text-[#14225A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
                     Academic Information
@@ -974,7 +954,7 @@ function AdminStudentsPage() {
                         value={editForm.course}
                         onChange={(e) => setEditForm({...editForm, course: e.target.value})}
                         placeholder="e.g., BSIT, BSCS, BSBA"
-                        className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 focus:bg-white outline-none transition-all duration-200"
+                        className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] focus:bg-white outline-none transition-all duration-200"
                       />
                     </div>
                     <div>
@@ -984,7 +964,7 @@ function AdminStudentsPage() {
                         value={editForm.yearLevel}
                         onChange={(e) => setEditForm({...editForm, yearLevel: e.target.value})}
                         placeholder="e.g., 1st Year, 2nd Year"
-                        className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 focus:bg-white outline-none transition-all duration-200"
+                        className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] focus:bg-white outline-none transition-all duration-200"
                       />
                     </div>
                   </div>
@@ -992,8 +972,8 @@ function AdminStudentsPage() {
 
                 {/* Contact Information Section */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b-2 border-green-200 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b border-gray-200 flex items-center gap-2">
+                    <svg className="w-5 h-5 text-[#14225A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
@@ -1005,7 +985,7 @@ function AdminStudentsPage() {
                       value={editForm.address}
                       onChange={(e) => setEditForm({...editForm, address: e.target.value})}
                       placeholder="Street, Barangay, City, Province"
-                      className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:bg-white outline-none transition-all duration-200 resize-none"
+                      className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] focus:bg-white outline-none transition-all duration-200 resize-none"
                       rows="3"
                     />
                   </div>
@@ -1013,10 +993,10 @@ function AdminStudentsPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex gap-4 mt-8 pt-6 border-t-2 border-gray-200">
+              <div className="flex gap-4 mt-8 pt-6 border-t border-gray-200">
                 <button
                   type="submit"
-                  className="flex-1 px-6 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 text-lg"
+                  className="flex-1 px-6 py-3 bg-[#14225A] text-white rounded-xl hover:bg-[#0F1B47] font-semibold transition-colors flex items-center justify-center gap-2"
                 >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -1026,7 +1006,7 @@ function AdminStudentsPage() {
                 <button
                   type="button"
                   onClick={() => setShowEditModal(false)}
-                  className="px-8 py-4 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 font-bold transition-all duration-200 flex items-center gap-2 text-lg"
+                  className="px-8 py-3 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 font-semibold transition-colors flex items-center gap-2"
                 >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -1037,7 +1017,7 @@ function AdminStudentsPage() {
             </form>
 
             {/* Management Actions */}
-            <div className="bg-gradient-to-r from-red-50 to-orange-50 p-8 rounded-b-3xl border-t-4 border-red-200">
+            <div className="bg-gray-50 p-8 rounded-b-2xl border-t border-gray-200">
               <div className="flex items-center gap-2 mb-4">
                 <div className="bg-red-100 rounded-full p-2">
                   <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1059,7 +1039,7 @@ function AdminStudentsPage() {
                     <button
                       type="button"
                       onClick={() => setConfirmDialog({ isOpen: true, type: 'reset', studentId: selectedStudent.id })}
-                      className="px-6 py-4 bg-white border-2 border-orange-300 text-orange-700 rounded-xl hover:bg-orange-50 hover:border-orange-400 font-bold shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
+                      className="px-6 py-3 bg-white border border-orange-300 text-orange-700 rounded-xl hover:bg-orange-50 font-semibold transition-colors flex items-center justify-center gap-2"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
@@ -1072,7 +1052,7 @@ function AdminStudentsPage() {
                         setShowEditModal(false);
                         setConfirmDialog({ isOpen: true, type: 'delete', studentId: selectedStudent.id });
                       }}
-                      className="px-6 py-4 bg-white border-2 border-red-300 text-red-700 rounded-xl hover:bg-red-50 hover:border-red-400 font-bold shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
+                      className="px-6 py-3 bg-white border border-red-300 text-red-700 rounded-xl hover:bg-red-50 font-semibold transition-colors flex items-center justify-center gap-2"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -1090,7 +1070,7 @@ function AdminStudentsPage() {
       {showUploadModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="bg-gradient-to-r from-orange-600 to-red-600 text-white px-6 py-4 flex justify-between items-center">
+            <div className="bg-[#14225A] text-white px-6 py-4 flex justify-between items-center">
               <h2 className="text-2xl font-bold">Preview Bulk Student Registration</h2>
               <button onClick={() => setShowUploadModal(false)} className="text-2xl hover:text-gray-200">×</button>
             </div>
@@ -1143,7 +1123,7 @@ function AdminStudentsPage() {
                 <button
                   onClick={confirmBulkUpload}
                   disabled={isUploading}
-                  className="flex-1 px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="flex-1 px-6 py-3 bg-[#14225A] text-white rounded-xl hover:bg-[#0F1B47] font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {isUploading ? (
                     <>
@@ -1157,7 +1137,7 @@ function AdminStudentsPage() {
                 <button
                   onClick={() => setShowUploadModal(false)}
                   disabled={isUploading}
-                  className="px-6 py-3 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-6 py-3 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Cancel
                 </button>
@@ -1170,25 +1150,24 @@ function AdminStudentsPage() {
       {/* Add Student Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700 text-white p-8 rounded-t-3xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-32 -mt-32"></div>
+          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="bg-[#14225A] text-white p-8 rounded-t-2xl">
               <div className="relative z-10">
                 <div className="flex justify-between items-start">
                   <div className="flex items-center gap-4">
-                    <div className="bg-white bg-opacity-20 backdrop-blur-lg text-white rounded-2xl w-20 h-20 flex items-center justify-center shadow-lg">
+                    <div className="bg-white/10 text-white rounded-2xl w-20 h-20 flex items-center justify-center">
                       <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                       </svg>
                     </div>
                     <div>
                       <h2 className="text-3xl font-bold mb-1">Add New Student</h2>
-                      <p className="text-blue-100 text-lg">Create a new student account</p>
+                      <p className="text-white/70 text-lg">Create a new student account</p>
                     </div>
                   </div>
                   <button 
                     onClick={() => setShowAddModal(false)} 
-                    className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-2 transition-all duration-200"
+                    className="text-white hover:bg-white/10 rounded-full p-2 transition-colors"
                   >
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -1202,8 +1181,8 @@ function AdminStudentsPage() {
               <div className="space-y-6">
                 {/* Personal Information Section */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b-2 border-blue-200 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b border-gray-200 flex items-center gap-2">
+                    <svg className="w-5 h-5 text-[#14225A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                     Personal Information
@@ -1223,8 +1202,8 @@ function AdminStudentsPage() {
                           }
                         }}
                         placeholder="e.g., 202400001"
-                        className={`w-full px-4 py-3 bg-gray-50 border-2 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all duration-200 ${
-                          validationErrors.studentNumber ? 'border-red-500' : 'border-gray-200 focus:border-blue-500'
+                        className={`w-full px-4 py-3 bg-white border rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:bg-white outline-none transition-all duration-200 ${
+                          validationErrors.studentNumber ? 'border-red-500' : 'border-gray-300 focus:border-[#14225A]'
                         }`}
                         required
                       />
@@ -1246,8 +1225,8 @@ function AdminStudentsPage() {
                           }
                         }}
                         placeholder="e.g., Juan Dela Cruz"
-                        className={`w-full px-4 py-3 bg-gray-50 border-2 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all duration-200 ${
-                          validationErrors.fullName ? 'border-red-500' : 'border-gray-200 focus:border-blue-500'
+                        className={`w-full px-4 py-3 bg-white border rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:bg-white outline-none transition-all duration-200 ${
+                          validationErrors.fullName ? 'border-red-500' : 'border-gray-300 focus:border-[#14225A]'
                         }`}
                         required
                       />
@@ -1270,8 +1249,8 @@ function AdminStudentsPage() {
                         }
                       }}
                       placeholder="e.g., student@aclc.edu.ph"
-                      className={`w-full px-4 py-3 bg-gray-50 border-2 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all duration-200 ${
-                        validationErrors.email ? 'border-red-500' : 'border-gray-200 focus:border-blue-500'
+                      className={`w-full px-4 py-3 bg-white border rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:bg-white outline-none transition-all duration-200 ${
+                        validationErrors.email ? 'border-red-500' : 'border-gray-300 focus:border-[#14225A]'
                       }`}
                       required
                     />
@@ -1283,8 +1262,8 @@ function AdminStudentsPage() {
 
                 {/* Academic Information Section */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b-2 border-purple-200 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b border-gray-200 flex items-center gap-2">
+                    <svg className="w-5 h-5 text-[#14225A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
                     Academic Information
@@ -1297,7 +1276,7 @@ function AdminStudentsPage() {
                         value={addForm.course}
                         onChange={(e) => setAddForm({...addForm, course: e.target.value})}
                         placeholder="e.g., BS Information Technology"
-                        className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 focus:bg-white outline-none transition-all duration-200"
+                        className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] focus:bg-white outline-none transition-all duration-200"
                       />
                     </div>
                     <div>
@@ -1307,7 +1286,7 @@ function AdminStudentsPage() {
                         value={addForm.yearLevel}
                         onChange={(e) => setAddForm({...addForm, yearLevel: e.target.value})}
                         placeholder="e.g., 1st Year, 2nd Year"
-                        className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 focus:bg-white outline-none transition-all duration-200"
+                        className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] focus:bg-white outline-none transition-all duration-200"
                       />
                     </div>
                   </div>
@@ -1315,8 +1294,8 @@ function AdminStudentsPage() {
 
                 {/* Contact Information Section */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b-2 border-green-200 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b border-gray-200 flex items-center gap-2">
+                    <svg className="w-5 h-5 text-[#14225A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
@@ -1328,34 +1307,34 @@ function AdminStudentsPage() {
                       value={addForm.address}
                       onChange={(e) => setAddForm({...addForm, address: e.target.value})}
                       placeholder="Street, Barangay, City, Province"
-                      className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:bg-white outline-none transition-all duration-200 resize-none"
+                      className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] focus:bg-white outline-none transition-all duration-200 resize-none"
                       rows="3"
                     />
                   </div>
                 </div>
 
                 {/* Info Box */}
-                <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
+                <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
                   <div className="flex items-start gap-3">
-                    <div className="bg-blue-100 rounded-full p-2 mt-0.5">
-                      <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="bg-gray-100 rounded-full p-2 mt-0.5">
+                      <svg className="w-5 h-5 text-[#14225A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-blue-900 mb-1">Default Password</p>
-                      <p className="text-sm text-blue-700">The student will be created with default password <span className="font-mono font-bold">stud123</span> and will receive a welcome email with their login credentials.</p>
+                      <p className="text-sm font-semibold text-gray-900 mb-1">Default Password</p>
+                      <p className="text-sm text-gray-600">The student will be created with default password <span className="font-mono font-bold">stud123</span> and will receive a welcome email with their login credentials.</p>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="flex gap-4 mt-8 pt-6 border-t-2 border-gray-200">
+              <div className="flex gap-4 mt-8 pt-6 border-t border-gray-200">
                 <button
                   type="submit"
                   disabled={isAdding}
-                  className="flex-1 px-6 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 px-6 py-3 bg-[#14225A] text-white rounded-xl hover:bg-[#0F1B47] font-semibold transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isAdding ? (
                     <>
@@ -1375,7 +1354,7 @@ function AdminStudentsPage() {
                   type="button"
                   onClick={() => setShowAddModal(false)}
                   disabled={isAdding}
-                  className="px-8 py-4 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 font-bold transition-all duration-200 flex items-center gap-2 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-8 py-3 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 font-semibold transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

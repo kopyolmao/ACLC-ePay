@@ -113,43 +113,39 @@ function AdminPaymentsPage() {
   const totalAmount = filteredPayments.reduce((sum, p) => sum + p.amount, 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 backdrop-blur-lg bg-opacity-90 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">All Payments</h1>
-              <p className="text-sm text-gray-600">Manage and filter all student payments</p>
-            </div>
-          </div>
+    <div className="min-h-full">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto pl-16 pr-4 sm:pr-6 lg:px-8 py-4">
+          <h1 className="text-2xl font-bold text-gray-900">All Payments</h1>
+          <p className="text-sm text-gray-500">Manage and filter all student payments</p>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Filters */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Search</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Search</label>
               <div className="relative">
                 <input
                   type="text"
                   placeholder="Student name or number..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all duration-200 outline-none"
+                  className="w-full pl-11 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] outline-none"
                 />
-                <svg className="w-6 h-6 text-gray-400 absolute left-4 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 text-gray-400 absolute left-4 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Payment Type</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Payment Type</label>
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all duration-200 outline-none"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] outline-none"
               >
                 <option value="All">All Types</option>
                 <option value="Tuition">Tuition</option>
@@ -160,102 +156,44 @@ function AdminPaymentsPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Filtered Total</label>
-              <div className="px-4 py-3 bg-gradient-to-r from-green-50 to-green-100 border-2 border-green-300 rounded-xl text-green-800 font-bold text-center">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Filtered Total</label>
+              <div className="px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 font-bold text-center">
                 {formatCurrency(totalAmount)}
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <button
-            type="button"
-            onClick={() => setStatusFilter('All')}
-            aria-pressed={statusFilter === 'All'}
-            className={`w-full text-left bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${statusFilter === 'All' ? 'ring-2 ring-blue-400' : 'hover:shadow-xl'}`}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-medium text-gray-600 mb-1">Total Payments</div>
-                <div className="text-3xl font-bold text-gray-900">{payments.length}</div>
-              </div>
-              <div className="bg-blue-100 rounded-xl p-3">
-                <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-            </div>
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('Success')}
-            aria-pressed={statusFilter === 'Success'}
-            className={`w-full text-left bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${statusFilter === 'Success' ? 'ring-2 ring-blue-400' : 'hover:shadow-xl'}`}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-medium text-gray-600 mb-1">Success</div>
-                <div className="text-3xl font-bold text-green-600">
-                  {payments.filter(p => p.status === 'Success').length}
-                </div>
-              </div>
-              <div className="bg-green-100 rounded-xl p-3">
-                <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-            </div>
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('Pending')}
-            aria-pressed={statusFilter === 'Pending'}
-            className={`w-full text-left bg-white rounded-2xl shadow-lg p-6 border-l-4 border-yellow-500 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${statusFilter === 'Pending' ? 'ring-2 ring-blue-400' : 'hover:shadow-xl'}`}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-medium text-gray-600 mb-1">Pending</div>
-                <div className="text-3xl font-bold text-yellow-600">
-                  {payments.filter(p => p.status === 'Pending').length}
-                </div>
-              </div>
-              <div className="bg-yellow-100 rounded-xl p-3">
-                <svg className="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-            </div>
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('Failed')}
-            aria-pressed={statusFilter === 'Failed'}
-            className={`w-full text-left bg-white rounded-2xl shadow-lg p-6 border-l-4 border-red-500 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${statusFilter === 'Failed' ? 'ring-2 ring-blue-400' : 'hover:shadow-xl'}`}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-medium text-gray-600 mb-1">Failed</div>
-                <div className="text-3xl font-bold text-red-600">
-                  {payments.filter(p => p.status === 'Failed').length}
-                </div>
-              </div>
-              <div className="bg-red-100 rounded-xl p-3">
-                <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-            </div>
-          </button>
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
+            <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Status</span>
+            {[
+              { key: 'All', label: 'All', value: payments.length },
+              { key: 'Success', label: 'Success', value: payments.filter((p) => p.status === 'Success').length },
+              { key: 'Pending', label: 'Pending', value: payments.filter((p) => p.status === 'Pending').length },
+              { key: 'Failed', label: 'Failed', value: payments.filter((p) => p.status === 'Failed').length }
+            ].map((filter) => (
+              <button
+                key={filter.key}
+                type="button"
+                onClick={() => setStatusFilter(filter.key)}
+                aria-pressed={statusFilter === filter.key}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14225A] ${
+                  statusFilter === filter.key
+                    ? 'bg-[#14225A] text-white'
+                    : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                {filter.label} <span className={statusFilter === filter.key ? 'text-white/70' : 'text-gray-500'}>{filter.value}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Payments Table */}
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
           {loading ? (
             <div className="p-16 text-center">
-              <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
-              <div className="text-gray-600 font-semibold">Loading payments...</div>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-[#14225A] mx-auto mb-4"></div>
+              <div className="text-sm font-semibold text-gray-500">Loading payments...</div>
             </div>
           ) : filteredPayments.length === 0 ? (
             <div className="p-16 text-center">
@@ -268,22 +206,22 @@ function AdminPaymentsPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gradient-to-r from-blue-50 to-indigo-50">
+              <table className="min-w-full divide-y divide-gray-100">
+                <thead className="border-b border-gray-100">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Student</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">USN</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">ID</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Student</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">USN</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Type</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Amount</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Date</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-white divide-y divide-gray-100">
                   {currentPayments.map((payment) => (
-                    <tr key={payment.id} className="hover:bg-blue-50 transition-colors duration-150">
+                    <tr key={payment.id} className="hover:bg-gray-50 transition-colors duration-150">
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         #{payment.id}
                       </td>
@@ -310,7 +248,7 @@ function AdminPaymentsPage() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
                         <button
                           onClick={() => openPaymentModal(payment)}
-                          className="text-blue-600 hover:text-blue-900 font-medium transition-colors duration-200"
+                          className="font-semibold text-[#14225A] hover:underline"
                         >
                           View Details
                         </button>
@@ -325,16 +263,16 @@ function AdminPaymentsPage() {
 
         {/* Pagination */}
         {!loading && filteredPayments.length > 0 && (
-          <div className="bg-white rounded-2xl shadow-lg p-6 mt-6">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-700">
-                Showing <span className="font-semibold">{indexOfFirstItem + 1}</span> to <span className="font-semibold">{Math.min(indexOfLastItem, filteredPayments.length)}</span> of <span className="font-semibold">{filteredPayments.length}</span> payments
+          <div className="bg-white rounded-2xl border border-gray-200 p-4 mt-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="text-sm text-gray-600">
+                Showing <span className="font-semibold text-gray-900">{indexOfFirstItem + 1}</span> to <span className="font-semibold text-gray-900">{Math.min(indexOfLastItem, filteredPayments.length)}</span> of <span className="font-semibold text-gray-900">{filteredPayments.length}</span> payments
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={prevPage}
                   disabled={currentPage === 1}
-                  className="px-4 py-2 border-2 border-gray-300 rounded-xl hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 font-medium"
+                  className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Previous
                 </button>
@@ -350,10 +288,10 @@ function AdminPaymentsPage() {
                         <button
                           key={pageNumber}
                           onClick={() => paginate(pageNumber)}
-                          className={`px-4 py-2 rounded-xl font-medium transition-all duration-300 ${
+                          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
                             currentPage === pageNumber
-                              ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg'
-                              : 'border-2 border-gray-300 hover:bg-gray-50'
+                              ? 'bg-[#14225A] text-white'
+                              : 'border border-gray-300 hover:bg-gray-50'
                           }`}
                         >
                           {pageNumber}
@@ -371,7 +309,7 @@ function AdminPaymentsPage() {
                 <button
                   onClick={nextPage}
                   disabled={currentPage === totalPages}
-                  className="px-4 py-2 border-2 border-gray-300 rounded-xl hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 font-medium"
+                  className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Next
                 </button>
@@ -385,7 +323,7 @@ function AdminPaymentsPage() {
       {showModal && selectedPayment && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={closeModal}>
           <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6 rounded-t-2xl">
+            <div className="bg-[#14225A] text-white p-6 rounded-t-2xl">
               <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-bold">Payment Details</h2>
                 <button onClick={closeModal} className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-2 transition-all duration-200">
@@ -408,9 +346,9 @@ function AdminPaymentsPage() {
                   </span>
                 </div>
               </div>
-              <div className="bg-blue-50 p-4 rounded-xl border-2 border-blue-200">
+              <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Amount</p>
-                <p className="text-3xl font-bold text-blue-600">{formatCurrency(selectedPayment.amount)}</p>
+                <p className="text-3xl font-bold text-[#14225A]">{formatCurrency(selectedPayment.amount)}</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -453,12 +391,12 @@ function AdminPaymentsPage() {
               {selectedPayment.status === 'Pending' && (
                 <button
                   onClick={() => updatePaymentStatus(selectedPayment.id, 'Success')}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all duration-200 font-semibold"
+                  className="px-5 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-semibold"
                 >
                   Mark as Success
                 </button>
               )}
-              <button onClick={closeModal} className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all duration-200">
+              <button onClick={closeModal} className="px-5 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 font-semibold">
                 Close
               </button>
             </div>

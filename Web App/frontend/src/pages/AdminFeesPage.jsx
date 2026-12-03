@@ -395,34 +395,34 @@ export default function AdminFeesPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center">
-        <div className="text-xl text-gray-600">Loading fees...</div>
+      <div className="min-h-full flex items-center justify-center">
+        <div className="text-sm font-semibold text-gray-500">Loading fees...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-full">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 backdrop-blur-lg bg-opacity-90 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto pl-16 pr-4 sm:pr-6 lg:px-8 py-4">
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Fee Management</h1>
-              <p className="text-sm text-gray-600">Create and manage student fees</p>
+              <h1 className="text-2xl font-bold text-gray-900">Fee Management</h1>
+              <p className="text-sm text-gray-500">Create and manage student fees</p>
             </div>
             <div className="flex flex-wrap gap-2 w-full sm:w-auto">
               <button
                 onClick={downloadTemplate}
-                className="px-5 py-2.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-300 flex items-center gap-2 shadow-md font-medium"
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors flex items-center gap-2 text-sm font-semibold"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 Download Template
               </button>
-              <label className="px-5 py-2.5 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-xl hover:from-orange-600 hover:to-red-700 cursor-pointer transition-all duration-300 flex items-center gap-2 shadow-md font-medium">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <label className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors flex items-center gap-2 text-sm font-semibold">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
                 Import Fees
@@ -430,9 +430,9 @@ export default function AdminFeesPage() {
               </label>
               <button
                 onClick={() => { setFormError(''); setShowModal(true); }}
-                className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 font-semibold shadow-lg transition-all duration-300 flex items-center gap-2"
+                className="px-4 py-2 bg-[#14225A] text-white rounded-xl hover:bg-[#0F1B47] transition-colors flex items-center gap-2 text-sm font-semibold"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
                 Create Fee
@@ -442,15 +442,15 @@ export default function AdminFeesPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Filters */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-gray-900">Filters</h3>
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                className="text-sm text-[#14225A] hover:underline font-semibold"
               >
                 Clear Filters
               </button>
@@ -460,23 +460,23 @@ export default function AdminFeesPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {/* Search */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Search Student</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Search Student</label>
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Name or USN"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] outline-none"
               />
             </div>
 
             {/* Fee Type Filter */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Fee Type</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Fee Type</label>
               <select
                 value={filterFeeType}
                 onChange={(e) => setFilterFeeType(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] outline-none"
               >
                 <option value="">All Types</option>
                 {uniqueFeeTypes.map(type => (
@@ -487,11 +487,11 @@ export default function AdminFeesPage() {
 
             {/* Status Filter */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Status</label>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] outline-none"
               >
                 <option value="">All Statuses</option>
                 {uniqueStatuses.map(status => (
@@ -502,11 +502,11 @@ export default function AdminFeesPage() {
 
             {/* Semester Filter */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Semester</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Semester</label>
               <select
                 value={filterSemester}
                 onChange={(e) => setFilterSemester(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] outline-none"
               >
                 <option value="">All Semesters</option>
                 {uniqueSemesters.map(semester => (
@@ -515,31 +515,25 @@ export default function AdminFeesPage() {
               </select>
             </div>
           </div>
-
-          {/* Results count */}
-          <div className="mt-4 text-sm text-gray-600">
-            Showing {paginatedFees.length} of {filteredFees.length} fees
-            {filteredFees.length !== fees.length && ` (filtered from ${fees.length} total)`}
-          </div>
         </div>
         {/* Fees Table */}
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gradient-to-r from-blue-50 to-indigo-50">
+            <table className="min-w-full divide-y divide-gray-100">
+              <thead className="border-b border-gray-100">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fee Type</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Semester</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Paid</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Balance</th>
-                  <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Student</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Fee Type</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Semester</th>
+                  <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">Total</th>
+                  <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">Paid</th>
+                  <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">Balance</th>
+                  <th className="px-6 py-3 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Due Date</th>
+                  <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-white divide-y divide-gray-100">
                 {filteredFees.length === 0 ? (
                   <tr>
                     <td colSpan="9" className="px-6 py-16 text-center">
@@ -554,11 +548,11 @@ export default function AdminFeesPage() {
                   </tr>
                 ) : (
                   paginatedFees.map((fee) => (
-                    <tr key={fee.id} className="hover:bg-blue-50 transition-colors duration-150">
+                    <tr key={fee.id} className="hover:bg-gray-50 transition-colors duration-150">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div>
                           <p className="text-sm font-bold text-gray-900">{fee.studentName}</p>
-                          <p className="text-xs text-blue-600 font-semibold">USN: {fee.studentNumber}</p>
+                          <p className="text-xs text-[#14225A] font-semibold">USN: {fee.studentNumber}</p>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">{fee.feeType}</td>
@@ -584,7 +578,7 @@ export default function AdminFeesPage() {
                         <button
                           onClick={() => handleViewFee(fee)}
                           title="View Fee Details"
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors duration-200"
+                          className="p-2 text-[#14225A] hover:bg-gray-100 rounded-lg transition-colors duration-200"
                         >
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -598,18 +592,20 @@ export default function AdminFeesPage() {
               </tbody>
             </table>
           </div>
+        </div>
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="mt-6 flex items-center justify-between border-t border-gray-200 pt-4 px-6">
+        {/* Pagination */}
+        {!loading && filteredFees.length > 0 && (
+          <div className="bg-white rounded-2xl border border-gray-200 p-4 mt-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="text-sm text-gray-600">
-                Page {currentPage} of {totalPages}
+                Showing <span className="font-semibold text-gray-900">{startIndex + 1}</span> to <span className="font-semibold text-gray-900">{Math.min(endIndex, filteredFees.length)}</span> of <span className="font-semibold text-gray-900">{filteredFees.length}</span> fees
               </div>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                   disabled={currentPage === 1}
-                  className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-gray-700"
+                  className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Previous
                 </button>
@@ -627,9 +623,9 @@ export default function AdminFeesPage() {
                         <button
                           key={pageNum}
                           onClick={() => setCurrentPage(pageNum)}
-                          className={`px-4 py-2 rounded-lg font-medium ${
+                          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
                             currentPage === pageNum
-                              ? 'bg-blue-600 text-white'
+                              ? 'bg-[#14225A] text-white'
                               : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
                           }`}
                         >
@@ -649,20 +645,20 @@ export default function AdminFeesPage() {
                 <button
                   onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                   disabled={currentPage === totalPages}
-                  className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-gray-700"
+                  className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Next
                 </button>
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </main>
 
       {showModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-slideUp">
-            <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-4 flex justify-between items-center">
+            <div className="bg-[#14225A] text-white px-6 py-4 flex justify-between items-center">
               <h2 className="text-2xl font-bold">Create New Fee</h2>
               <button onClick={() => setShowModal(false)} className="text-2xl hover:text-gray-200">×</button>
             </div>
@@ -673,7 +669,7 @@ export default function AdminFeesPage() {
                 <select
                   value={formData.studentId}
                   onChange={(e) => setFormData({ ...formData, studentId: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A]"
                   required
                 >
                   <option value="">Select Student</option>
@@ -690,7 +686,7 @@ export default function AdminFeesPage() {
                 <select
                   value={formData.feeType}
                   onChange={(e) => setFormData({ ...formData, feeType: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A]"
                   required
                 >
                   <option value="Tuition">Tuition</option>
@@ -709,7 +705,7 @@ export default function AdminFeesPage() {
                   value={formData.semester}
                   onChange={(e) => setFormData({ ...formData, semester: e.target.value })}
                   placeholder="e.g., 1st Sem 2024-2025"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A]"
                   required
                 />
               </div>
@@ -740,7 +736,7 @@ export default function AdminFeesPage() {
                       }));
                     }
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A]"
                   required
                 />
                 {formData.feeType !== 'Tuition' && (
@@ -754,7 +750,7 @@ export default function AdminFeesPage() {
                   type="date"
                   value={formData.dueDate}
                   onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A]"
                   required
                 />
               </div>
@@ -777,7 +773,7 @@ export default function AdminFeesPage() {
                             setFormData({ ...formData, periodAmounts: newPeriods });
                           }}
                           placeholder="₱0.00"
-                          className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A]"
                         />
                       </div>
                     ))}
@@ -803,7 +799,7 @@ export default function AdminFeesPage() {
                 <button
                   type="submit"
                   disabled={isCreating}
-                  className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="flex-1 px-6 py-3 bg-[#14225A] text-white rounded-xl hover:bg-[#0F1B47] font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {isCreating ? (
                     <>
@@ -821,7 +817,7 @@ export default function AdminFeesPage() {
                   type="button"
                   onClick={() => setShowModal(false)}
                   disabled={isCreating}
-                  className="px-6 py-3 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-6 py-3 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Cancel
                 </button>
@@ -834,10 +830,10 @@ export default function AdminFeesPage() {
       {showFeeModal && selectedFee && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={() => setShowFeeModal(false)}>
           <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="bg-gradient-to-r from-blue-700 to-indigo-700 text-white px-6 py-4 flex justify-between items-center">
+            <div className="bg-[#14225A] text-white px-6 py-4 flex justify-between items-center">
               <div>
                 <h2 className="text-2xl font-bold">Fee Details</h2>
-                <p className="text-sm text-blue-100">{selectedFee.studentName} · {selectedFee.studentNumber}</p>
+                <p className="text-sm text-white/70">{selectedFee.studentName} · {selectedFee.studentNumber}</p>
               </div>
               <button onClick={() => setShowFeeModal(false)} className="text-2xl hover:text-gray-200">×</button>
             </div>
@@ -852,7 +848,7 @@ export default function AdminFeesPage() {
                   <p className="text-xs font-semibold uppercase text-gray-500">Semester</p>
                   <p className="text-lg font-bold text-gray-900">{selectedFee.semester}</p>
                 </div>
-                <div className="rounded-xl bg-blue-50 p-4">
+                <div className="rounded-xl bg-gray-50 p-4">
                   <p className="text-xs font-semibold uppercase text-gray-500">Total Assessment</p>
                   <p className="text-lg font-bold text-gray-900">₱{formatAmount(selectedFee.totalAmount)}</p>
                 </div>
@@ -928,7 +924,7 @@ export default function AdminFeesPage() {
       {showUploadModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="bg-gradient-to-r from-orange-600 to-red-600 text-white px-6 py-4 flex justify-between items-center">
+            <div className="bg-[#14225A] text-white px-6 py-4 flex justify-between items-center">
               <h2 className="text-2xl font-bold">Preview Bulk Upload</h2>
               <button onClick={() => setShowUploadModal(false)} className="text-2xl hover:text-gray-200">×</button>
             </div>
@@ -977,7 +973,7 @@ export default function AdminFeesPage() {
                 <button
                   onClick={confirmBulkUpload}
                   disabled={isUploading}
-                  className="flex-1 px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="flex-1 px-6 py-3 bg-[#14225A] text-white rounded-xl hover:bg-[#0F1B47] font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {isUploading ? (
                     <>
@@ -994,7 +990,7 @@ export default function AdminFeesPage() {
                 <button
                   onClick={() => setShowUploadModal(false)}
                   disabled={isUploading}
-                  className="px-6 py-3 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-6 py-3 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Cancel
                 </button>
