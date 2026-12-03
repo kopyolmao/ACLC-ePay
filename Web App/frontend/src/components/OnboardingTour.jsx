@@ -164,10 +164,10 @@ function OnboardingTour({ open, onClose }) {
 
       <div className="fixed z-[103] bottom-3 left-3 sm:bottom-4 sm:left-4 lg:left-[19rem] pointer-events-auto drop-shadow-2xl origin-bottom-left scale-75 sm:scale-100">
         <Mascot
-          directions="/mascots/fox-directions.png"
-          reactions="/mascots/fox-reactions.png"
+          directions="/mascots/lume-directions.webp"
+          reactions="/mascots/lume-reactions.webp"
           size={96}
-          label="ePay tour guide"
+          label="LUMÉ tour guide"
         />
       </div>
     </div>
