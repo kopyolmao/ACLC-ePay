@@ -99,7 +99,6 @@ function StudentSidebar() {
             <h1 className="text-xl font-bold text-white tracking-tight">
               E-Cashier
             </h1>
-            <p className="text-xs text-white/60 font-medium">Student Portal</p>
           </div>
         </div>
       </div>
