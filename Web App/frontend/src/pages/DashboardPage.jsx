@@ -4,7 +4,6 @@ import { authService, feeService, paymentService } from '../services/api';
 import { formatAmount } from '../utils/formatAmount';
 import { formatPaymentDescription } from '../utils/formatPaymentDescription';
 import OnboardingTour from '../components/OnboardingTour';
-import LumeMascot from '../components/LumeMascot';
 
 const formatDate = (value) => new Date(value).toLocaleDateString('en-PH', {
   month: 'short',
@@ -258,14 +257,6 @@ function DashboardPage() {
           )}
         </section>
       </main>
-
-      {!showTour && (
-        <LumeMascot
-          size={144}
-          label="LUMÉ companion"
-          className="hidden xl:block fixed z-[60] bottom-16 left-[74px] drop-shadow-2xl"
-        />
-      )}
 
       <OnboardingTour open={showTour} onClose={closeTour} />
     </div>

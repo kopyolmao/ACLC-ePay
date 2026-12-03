@@ -53,43 +53,48 @@ for (let i = 0; i < 4; i++) {
   await page.waitForTimeout(300);
 }
 check('tour closes after finish', await dialog.count() === 0);
-check('mascot disappears with the tour', await page.getByRole('button', { name: 'Boop the LUMÉ tour guide' }).count() === 0);
-check('mascot stays on the dashboard', await page.getByRole('button', { name: 'Boop the LUMÉ companion' }).isVisible());
+check('mascot disappears with the tour', await page.getByRole('button', { name: /Boop the LUMÉ/ }).count() === 0);
+check('no mascot outside the tour', await page.getByRole('button', { name: /Boop the LUMÉ/ }).count() === 0);
 check('tour completion persists', await page.evaluate(() => localStorage.getItem('ecashierTourDone')) === 'true');
 
 await page.reload({ waitUntil: 'networkidle' });
 await page.waitForTimeout(1500);
 check('tour does not reopen after completion', await dialog.count() === 0);
-check('dashboard mascot survives reload', await page.getByRole('button', { name: 'Boop the LUMÉ companion' }).isVisible());
+check('no mascot after reload', await page.getByRole('button', { name: /Boop the LUMÉ/ }).count() === 0);
 
 await page.getByRole('button', { name: 'Take the tour' }).click();
 await dialog.waitFor({ state: 'visible', timeout: 3000 });
 check('take the tour replays', await dialog.count() === 1);
 check('tour mascot returns', await page.getByRole('button', { name: 'Boop the LUMÉ tour guide' }).isVisible());
-check('dashboard mascot hides during tour', await page.getByRole('button', { name: 'Boop the LUMÉ companion' }).count() === 0);
 await dialog.getByRole('button', { name: 'Skip' }).click();
 check('skip closes the tour', await dialog.count() === 0);
-check('dashboard mascot returns after skip', await page.getByRole('button', { name: 'Boop the LUMÉ companion' }).isVisible());
+check('no mascot after skip', await page.getByRole('button', { name: /Boop the LUMÉ/ }).count() === 0);
 
-// Mobile tooltip must stay inside the viewport
+// Mobile tooltip must stay inside the viewport, and the mascot is desktop-only
 await page.setViewportSize({ width: 390, height: 844 });
 await page.waitForTimeout(300);
-check('dashboard mascot hidden on mobile', !(await page.getByRole('button', { name: 'Boop the LUMÉ companion' }).isVisible()));
 await page.getByRole('button', { name: 'Take the tour' }).click();
 await dialog.waitFor({ state: 'visible', timeout: 3000 });
 check('tour mascot hidden on mobile', !(await page.getByRole('button', { name: 'Boop the LUMÉ tour guide' }).isVisible()));
 const box = await tooltip.boundingBox();
 check('tour fits on mobile', Boolean(box) && box.x >= 0 && box.x + box.width <= 390, JSON.stringify(box));
 await dialog.getByRole('button', { name: 'Skip' }).click();
-check('mobile mascot still hidden after tour', !(await page.getByRole('button', { name: 'Boop the LUMÉ companion' }).isVisible()));
+check('no mascot after mobile tour', await page.getByRole('button', { name: /Boop the LUMÉ/ }).count() === 0);
 
 await page.setViewportSize({ width: 1024, height: 768 });
 await page.waitForTimeout(300);
-check('mascot hidden on small desktop', !(await page.getByRole('button', { name: 'Boop the LUMÉ companion' }).isVisible()));
+await page.getByRole('button', { name: 'Take the tour' }).click();
+await dialog.waitFor({ state: 'visible', timeout: 3000 });
+check('tour mascot hidden on small desktop', !(await page.getByRole('button', { name: 'Boop the LUMÉ tour guide' }).isVisible()));
+await dialog.getByRole('button', { name: 'Skip' }).click();
 
 await page.setViewportSize({ width: 1280, height: 800 });
 await page.waitForTimeout(300);
-check('mascot visible on large desktop', await page.getByRole('button', { name: 'Boop the LUMÉ companion' }).isVisible());
+await page.getByRole('button', { name: 'Take the tour' }).click();
+await dialog.waitFor({ state: 'visible', timeout: 3000 });
+check('tour mascot visible on large desktop', await page.getByRole('button', { name: 'Boop the LUMÉ tour guide' }).isVisible());
+await dialog.getByRole('button', { name: 'Skip' }).click();
+check('no mascot after desktop tour', await page.getByRole('button', { name: /Boop the LUMÉ/ }).count() === 0);
 
 await browser.close();
 if (failures.length) {
