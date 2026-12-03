@@ -101,13 +101,13 @@ function OnboardingTour({ open, onClose }) {
 
       {rect && (
         <div
-          className="fixed z-[101] rounded-xl ring-4 ring-white/90 pointer-events-none animate-pulse"
+          className="fixed z-[101] rounded-xl ring-2 ring-white/70 pointer-events-none"
           style={{
             top: rect.top,
             left: rect.left,
             width: rect.width,
             height: rect.height,
-            boxShadow: '0 0 0 9999px rgba(15, 23, 42, 0.7)'
+            boxShadow: '0 0 0 9999px rgba(2, 6, 23, 0.86)'
           }}
         />
       )}
