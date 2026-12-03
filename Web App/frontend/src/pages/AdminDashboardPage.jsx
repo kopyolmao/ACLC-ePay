@@ -140,9 +140,6 @@ function AdminDashboardPage() {
         <div className="max-w-7xl mx-auto pl-16 pr-4 sm:pr-6 lg:px-8 py-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#E11D2E]">
-                Administrator Panel
-              </p>
               <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
               <p className="text-sm text-gray-500">
                 As of {now.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })} · {now.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}
