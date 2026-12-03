@@ -162,7 +162,7 @@ function OnboardingTour({ open, onClose }) {
         </div>
       </div>
 
-      <div className="hidden xl:block fixed z-[103] bottom-24 left-[72px] pointer-events-auto drop-shadow-2xl">
+      <div className="hidden xl:block fixed z-[103] bottom-16 left-[74px] pointer-events-auto drop-shadow-2xl">
         <LumeMascot size={144} label="LUMÉ tour guide" />
       </div>
     </div>
