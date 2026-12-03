@@ -44,7 +44,7 @@
 
 ### 5. Admin — Dashboard and Payments
 - Log in as the admin.
-- On **Admin Dashboard**, click the **Students** stat card (navigates) and the **Payments** stat card.
+- On **Dashboard**, point out the flat summary band — the four figures are plain, non-clickable text. Use **Quick Actions → Review Payments** or the sidebar to open **Payments**.
 - On **Admin Payments**, click **Pending** / **Failed** / **Success** cards to filter. The **Filtered Total** updates, and the old duplicate Status dropdown is gone.
 
 ### 6. Admin — Students

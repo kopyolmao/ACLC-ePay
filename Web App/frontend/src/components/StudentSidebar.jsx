@@ -99,6 +99,7 @@ function StudentSidebar() {
             <h1 className="text-xl font-bold text-white tracking-tight">
               E-Cashier
             </h1>
+            <p className="text-xs text-white/60 font-medium">Student Portal</p>
           </div>
         </div>
       </div>
@@ -111,7 +112,6 @@ function StudentSidebar() {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-white truncate">{user.fullName || 'Student'}</p>
-            <p className="text-xs text-white/60 truncate">Student</p>
           </div>
         </div>
       </div>

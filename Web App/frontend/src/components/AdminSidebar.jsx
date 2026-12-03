@@ -117,7 +117,6 @@ function AdminSidebar() {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-white truncate">{user.fullName || 'Admin'}</p>
-            <p className="text-xs text-white/60 truncate">Administrator</p>
           </div>
         </div>
         <div className="mt-3 bg-white/5 rounded-xl px-3 py-2 border border-white/10 text-center">
