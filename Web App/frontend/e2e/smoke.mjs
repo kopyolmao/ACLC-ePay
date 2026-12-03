@@ -43,10 +43,10 @@ await login('Admin', 1);
 
 await page.goto(`${BASE}/admin/dashboard`, { waitUntil: 'networkidle' });
 const studentTile = page.getByRole('button', { name: /Total Students/ });
-check('admin dashboard stat card is a button', await studentTile.count() === 1);
+check('admin dashboard stats are not clickable', await studentTile.count() === 0);
+check('admin dashboard shows total students', await page.getByText('Total Students', { exact: true }).count() === 1);
+check('admin summary band has no buttons', await page.locator('section[aria-label="Summary"] button').count() === 0);
 check('dashboard duplicate shortcuts removed', await page.getByRole('button', { name: /View All Payments|View All Students/ }).count() === 0);
-await studentTile.click();
-check('admin dashboard stat card navigates', page.url().endsWith('/admin/students'), page.url());
 
 await page.goto(`${BASE}/admin/payments`, { waitUntil: 'networkidle' });
 const pendingCard = page.getByRole('button', { name: /Pending/ });

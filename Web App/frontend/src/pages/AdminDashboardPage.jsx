@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService, paymentService } from '../services/api';
 import api from '../services/api';
-import { formatPaymentDescription } from '../utils/formatPaymentDescription';
 
 function AdminDashboardPage() {
   const navigate = useNavigate();
@@ -17,8 +16,8 @@ function AdminDashboardPage() {
   });
   const [recentPayments, setRecentPayments] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedPayment, setSelectedPayment] = useState(null);
-  const [showModal, setShowModal] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [now] = useState(new Date());
 
   useEffect(() => {
     if (user.role?.toLowerCase() !== 'admin') {
@@ -34,14 +33,14 @@ function AdminDashboardPage() {
         paymentService.getAllPayments(),
         api.get('/students').then((res) => res.data)
       ]);
-      
+
       const totalAmount = payments
         .filter((p) => p.status === 'Success')
         .reduce((sum, p) => sum + p.amount, 0);
-      const pending = payments.filter(p => p.status === 'Pending').length;
-      const success = payments.filter(p => p.status === 'Success').length;
-      const failed = payments.filter(p => p.status === 'Failed').length;
-      const uniqueStudents = students.filter(s => s.role?.toLowerCase() === 'student').length;
+      const pending = payments.filter((p) => p.status === 'Pending').length;
+      const success = payments.filter((p) => p.status === 'Success').length;
+      const failed = payments.filter((p) => p.status === 'Failed').length;
+      const uniqueStudents = students.filter((s) => s.role?.toLowerCase() === 'student').length;
 
       setStats({
         totalStudents: uniqueStudents,
@@ -60,9 +59,13 @@ function AdminDashboardPage() {
     }
   };
 
-  const handleLogout = () => {
-    authService.logout();
-    navigate('/login');
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await fetchAdminData();
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   const formatCurrency = (amount) => {
@@ -73,294 +76,239 @@ function AdminDashboardPage() {
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleString('en-PH');
+    return new Date(dateString).toLocaleDateString('en-PH', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
   };
 
   const getStatusBadge = (status) => {
     const badges = {
-      Success: 'bg-green-100 text-green-800',
-      Pending: 'bg-yellow-100 text-yellow-800',
+      Success: 'bg-emerald-100 text-emerald-800',
+      Pending: 'bg-amber-100 text-amber-800',
       Failed: 'bg-red-100 text-red-800'
     };
-    return badges[status] || 'bg-gray-100 text-gray-800';
-  };
-
-  const openPaymentModal = (payment) => {
-    setSelectedPayment(payment);
-    setShowModal(true);
-  };
-
-  const closeModal = () => {
-    setShowModal(false);
-    setSelectedPayment(null);
+    return badges[status] || 'bg-gray-100 text-gray-700';
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="min-h-full flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
-          <div className="text-xl text-gray-600 font-semibold">Loading Dashboard...</div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-[#14225A] mx-auto mb-4"></div>
+          <p className="text-sm font-semibold text-gray-500">Loading dashboard…</p>
         </div>
       </div>
     );
   }
 
+  const statusTotal =
+    stats.successPayments + stats.pendingPayments + stats.failedPayments;
+  const percent = (count) => (statusTotal > 0 ? (count / statusTotal) * 100 : 0);
+
+  const quickActions = [
+    {
+      label: 'Fee Management',
+      description: 'Create and manage fees',
+      path: '/admin/fees',
+      icon: (
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      )
+    },
+    {
+      label: 'Manage Students',
+      description: 'View student records and balances',
+      path: '/admin/students',
+      icon: (
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+      )
+    },
+    {
+      label: 'Review Payments',
+      description: 'Check and update payment statuses',
+      path: '/admin/payments',
+      icon: (
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+      )
+    }
+  ];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 backdrop-blur-lg bg-opacity-90 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex justify-between items-center">
+    <div className="min-h-full">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto pl-16 pr-4 sm:pr-6 lg:px-8 py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Admin Dashboard</h1>
-              <p className="text-sm text-gray-600">Administrator Panel</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#E11D2E]">
+                Administrator Panel
+              </p>
+              <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
+              <p className="text-sm text-gray-500">
+                As of {now.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })} · {now.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}
+              </p>
             </div>
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="inline-flex items-center gap-2 self-start rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 sm:self-auto"
+            >
+              <svg className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              {refreshing ? 'Refreshing…' : 'Refresh'}
+            </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <button
-            type="button"
-            onClick={() => navigate('/admin/students')}
-            className="w-full text-left bg-white rounded-xl shadow-lg p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-          >
-            <div className="flex items-center">
-              <div className="flex-shrink-0 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 shadow-md">
-                <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Students</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.totalStudents}</p>
-              </div>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <section aria-label="Summary" className="mb-6 overflow-hidden rounded-2xl border border-gray-200 bg-gray-100">
+          <dl className="grid grid-cols-2 gap-px lg:grid-cols-4">
+            <div className="bg-white px-6 py-5">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Students</dt>
+              <dd className="mt-1 text-2xl font-bold text-gray-900">{stats.totalStudents}</dd>
             </div>
-          </button>
+            <div className="bg-white px-6 py-5">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Revenue</dt>
+              <dd className="mt-1 text-2xl font-bold text-gray-900">{formatCurrency(stats.totalAmount)}</dd>
+            </div>
+            <div className="bg-white px-6 py-5">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Payments</dt>
+              <dd className="mt-1 text-2xl font-bold text-gray-900">{stats.totalPayments}</dd>
+            </div>
+            <div className="bg-white px-6 py-5">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Pending</dt>
+              <dd className={`mt-1 text-2xl font-bold ${stats.pendingPayments > 0 ? 'text-amber-700' : 'text-gray-900'}`}>
+                {stats.pendingPayments}
+              </dd>
+            </div>
+          </dl>
+        </section>
 
-          <button
-            type="button"
-            onClick={() => navigate('/admin/payments')}
-            className="w-full text-left bg-white rounded-xl shadow-lg p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-          >
-            <div className="flex items-center">
-              <div className="flex-shrink-0 bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-3 shadow-md">
-                <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            <section className="rounded-2xl border border-gray-200 bg-white p-6">
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 className="text-lg font-bold text-gray-900">Payment Status</h2>
+                <span className="text-xs font-medium text-gray-500">{statusTotal} total</span>
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-                <p className="text-2xl font-bold text-gray-900">{formatCurrency(stats.totalAmount)}</p>
-              </div>
-            </div>
-          </button>
+              {statusTotal > 0 ? (
+                <div
+                  className="mt-4 flex h-2.5 w-full overflow-hidden rounded-full bg-gray-100"
+                  role="img"
+                  aria-label={`Success ${stats.successPayments}, Pending ${stats.pendingPayments}, Failed ${stats.failedPayments}`}
+                >
+                  <div className="bg-emerald-500" style={{ width: `${percent(stats.successPayments)}%` }} />
+                  <div className="bg-amber-400" style={{ width: `${percent(stats.pendingPayments)}%` }} />
+                  <div className="bg-[#E11D2E]" style={{ width: `${percent(stats.failedPayments)}%` }} />
+                </div>
+              ) : (
+                <div className="mt-4 h-2.5 w-full rounded-full bg-gray-100" />
+              )}
+              <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <dt className="text-gray-500">Success</dt>
+                  <dd className="font-semibold text-gray-900">{stats.successPayments}</dd>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-amber-400" />
+                  <dt className="text-gray-500">Pending</dt>
+                  <dd className="font-semibold text-gray-900">{stats.pendingPayments}</dd>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-[#E11D2E]" />
+                  <dt className="text-gray-500">Failed</dt>
+                  <dd className="font-semibold text-gray-900">{stats.failedPayments}</dd>
+                </div>
+              </dl>
+            </section>
 
-          <button
-            type="button"
-            onClick={() => navigate('/admin/payments')}
-            className="w-full text-left bg-white rounded-xl shadow-lg p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-          >
-            <div className="flex items-center">
-              <div className="flex-shrink-0 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-3 shadow-md">
-                <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
+            <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+              <div className="border-b border-gray-100 px-6 py-4">
+                <h2 className="text-lg font-bold text-gray-900">Recent Payments</h2>
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Payments</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.totalPayments}</p>
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-gray-100 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      <th className="px-6 py-3 font-semibold">Student</th>
+                      <th className="hidden px-6 py-3 font-semibold md:table-cell">USN</th>
+                      <th className="hidden px-6 py-3 font-semibold sm:table-cell">Type</th>
+                      <th className="px-6 py-3 font-semibold">Amount</th>
+                      <th className="px-6 py-3 font-semibold">Status</th>
+                      <th className="hidden px-6 py-3 font-semibold sm:table-cell">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {recentPayments.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="px-6 py-10 text-center text-sm text-gray-500">
+                          No payments recorded yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      recentPayments.map((payment) => (
+                        <tr key={payment.id}>
+                          <td className="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
+                            {payment.studentName}
+                          </td>
+                          <td className="hidden whitespace-nowrap px-6 py-4 text-gray-500 md:table-cell">
+                            {payment.studentNumber}
+                          </td>
+                          <td className="hidden whitespace-nowrap px-6 py-4 text-gray-500 sm:table-cell">
+                            {payment.paymentType}
+                          </td>
+                          <td className="whitespace-nowrap px-6 py-4 font-semibold text-gray-900">
+                            {formatCurrency(payment.amount)}
+                          </td>
+                          <td className="whitespace-nowrap px-6 py-4">
+                            <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusBadge(payment.status)}`}>
+                              {payment.status}
+                            </span>
+                          </td>
+                          <td className="hidden whitespace-nowrap px-6 py-4 text-gray-500 sm:table-cell">
+                            {formatDate(payment.createdAt)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate('/admin/payments')}
-            className="w-full text-left bg-white rounded-xl shadow-lg p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl border border-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-          >
-            <div className="flex items-center">
-              <div className="flex-shrink-0 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-xl p-3 shadow-md">
-                <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Pending</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.pendingPayments}</p>
-              </div>
-            </div>
-          </button>
-        </div>
-
-        {/* Payment Status Overview */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Payment Status</h3>
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Success</span>
-                <span className="text-sm font-semibold text-green-600">{stats.successPayments}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Pending</span>
-                <span className="text-sm font-semibold text-yellow-600">{stats.pendingPayments}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Failed</span>
-                <span className="text-sm font-semibold text-red-600">{stats.failedPayments}</span>
-              </div>
-            </div>
+            </section>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 lg:col-span-2 border border-gray-100">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <button
-                onClick={() => navigate('/admin/fees')}
-                className="p-4 bg-gradient-to-r from-accent-500 to-accent-600 text-white rounded-xl shadow-md hover:from-accent-600 hover:to-accent-700 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-lg"
-              >
-                <div className="font-semibold">Fee Management</div>
-                <div className="text-sm text-white/80 mt-1">Create and manage fees</div>
-              </button>
-              <button
-                onClick={() => window.location.reload()}
-                className="p-4 bg-gradient-to-r from-slate-500 to-slate-700 text-white rounded-xl shadow-md hover:from-slate-600 hover:to-slate-800 transition-all duration-200 text-left transform hover:scale-105 hover:shadow-lg"
-              >
-                <div className="font-semibold">Refresh Data</div>
-                <div className="text-sm text-slate-200 mt-1">Reload dashboard statistics</div>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Recent Payments Table */}
-        <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
-            <h3 className="text-lg font-semibold text-gray-900">Recent Payments</h3>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">USN</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {recentPayments.map((payment) => (
-                  <tr key={payment.id} className="hover:bg-blue-50 transition-colors duration-150 cursor-pointer" onClick={() => openPaymentModal(payment)}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                      {payment.studentName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {payment.studentNumber}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {payment.paymentType}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
-                      {formatCurrency(payment.amount)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusBadge(payment.status)}`}>
-                        {payment.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {formatDate(payment.createdAt)}
-                    </td>
-                  </tr>
+          <aside>
+            <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+              <div className="border-b border-gray-100 px-6 py-4">
+                <h2 className="text-lg font-bold text-gray-900">Quick Actions</h2>
+              </div>
+              <div className="divide-y divide-gray-100">
+                {quickActions.map((action) => (
+                  <button
+                    key={action.path}
+                    onClick={() => navigate(action.path)}
+                    className="flex w-full items-center gap-3 px-6 py-4 text-left hover:bg-gray-50"
+                  >
+                    <svg className="h-5 w-5 shrink-0 text-[#14225A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      {action.icon}
+                    </svg>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-gray-900">{action.label}</span>
+                      <span className="block text-xs text-gray-500">{action.description}</span>
+                    </span>
+                    <svg className="h-4 w-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </div>
+            </section>
+          </aside>
         </div>
       </main>
-
-      {/* Payment Details Modal */}
-      {showModal && selectedPayment && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 animate-fadeIn" onClick={closeModal}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-slideUp" onClick={(e) => e.stopPropagation()}>
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6 rounded-t-2xl">
-              <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold">Payment Details</h2>
-                <button onClick={closeModal} className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-2 transition-all duration-200">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-            <div className="p-6 space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-gray-50 p-4 rounded-xl">
-                  <p className="text-sm text-gray-600 mb-1">Payment ID</p>
-                  <p className="text-lg font-bold text-gray-900">#{selectedPayment.id}</p>
-                </div>
-                <div className="bg-gray-50 p-4 rounded-xl">
-                  <p className="text-sm text-gray-600 mb-1">Status</p>
-                  <span className={`px-3 py-1 inline-flex text-sm font-semibold rounded-full ${getStatusBadge(selectedPayment.status)}`}>
-                    {selectedPayment.status}
-                  </span>
-                </div>
-              </div>
-              <div className="bg-blue-50 p-4 rounded-xl border-2 border-blue-200">
-                <p className="text-sm text-gray-600 mb-1">Amount</p>
-                <p className="text-3xl font-bold text-blue-600">{formatCurrency(selectedPayment.amount)}</p>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-600 mb-1">Student Name</p>
-                  <p className="text-lg font-semibold text-gray-900">{selectedPayment.studentName}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600 mb-1">USN</p>
-                  <p className="text-lg font-semibold text-gray-900">{selectedPayment.studentNumber}</p>
-                </div>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Payment Type</p>
-                <p className="text-lg font-semibold text-gray-900">{selectedPayment.paymentType}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Description</p>
-                <p className="text-gray-900">{formatPaymentDescription(selectedPayment.description) || 'No description provided'}</p>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-600 mb-1">Created At</p>
-                  <p className="text-gray-900">{formatDate(selectedPayment.createdAt)}</p>
-                </div>
-                {selectedPayment.paidAt && (
-                  <div>
-                    <p className="text-sm text-gray-600 mb-1">Paid At</p>
-                    <p className="text-gray-900">{formatDate(selectedPayment.paidAt)}</p>
-                  </div>
-                )}
-              </div>
-              {selectedPayment.externalReferenceId && (
-                <div className="bg-gray-50 p-4 rounded-xl">
-                  <p className="text-sm text-gray-600 mb-1">Reference ID</p>
-                  <p className="text-sm font-mono text-gray-900 break-all">{selectedPayment.externalReferenceId}</p>
-                </div>
-              )}
-            </div>
-            <div className="bg-gray-50 p-6 rounded-b-2xl flex justify-end space-x-3">
-              <button onClick={closeModal} className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all duration-200">
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
