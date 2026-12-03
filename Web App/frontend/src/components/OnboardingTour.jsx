@@ -123,15 +123,6 @@ function OnboardingTour({ open, onClose }) {
           transform: rect ? undefined : 'translate(-50%, -50%)'
         }}
       >
-        <div className="absolute -top-[68px] right-4 pointer-events-auto drop-shadow-xl">
-          <Mascot
-            directions="/mascots/fox-directions.png"
-            reactions="/mascots/fox-reactions.png"
-            size={72}
-            label="ePay tour guide"
-          />
-        </div>
-
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-bold uppercase tracking-wider text-[#E11D2E]">
             Step {index + 1} of {STEPS.length}
@@ -169,6 +160,15 @@ function OnboardingTour({ open, onClose }) {
             {isLast ? 'Finish' : 'Next'}
           </button>
         </div>
+      </div>
+
+      <div className="fixed z-[103] bottom-3 left-3 sm:bottom-4 sm:left-4 lg:left-[19rem] pointer-events-auto drop-shadow-2xl origin-bottom-left scale-75 sm:scale-100">
+        <Mascot
+          directions="/mascots/fox-directions.png"
+          reactions="/mascots/fox-reactions.png"
+          size={96}
+          label="ePay tour guide"
+        />
       </div>
     </div>
   );
