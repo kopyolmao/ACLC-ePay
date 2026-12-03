@@ -17,7 +17,6 @@ function AdminDashboardPage() {
   const [recentPayments, setRecentPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [now] = useState(new Date());
 
   useEffect(() => {
     if (user.role?.toLowerCase() !== 'admin') {
@@ -141,9 +140,6 @@ function AdminDashboardPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-              <p className="text-sm text-gray-500">
-                As of {now.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })} · {now.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}
-              </p>
             </div>
             <button
               onClick={handleRefresh}
