@@ -219,49 +219,49 @@ function AdminDashboardPage() {
             </section>
 
             <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-              <div className="border-b border-gray-100 px-6 py-4">
+              <div className="border-b border-gray-100 px-4 py-4 sm:px-6">
                 <h2 className="text-lg font-bold text-gray-900">Recent Payments</h2>
               </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm">
                   <thead>
                     <tr className="border-b border-gray-100 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                      <th className="px-6 py-3 font-semibold">Student</th>
-                      <th className="hidden px-6 py-3 font-semibold md:table-cell">USN</th>
-                      <th className="hidden px-6 py-3 font-semibold sm:table-cell">Type</th>
-                      <th className="px-6 py-3 font-semibold">Amount</th>
-                      <th className="px-6 py-3 font-semibold">Status</th>
-                      <th className="hidden px-6 py-3 font-semibold sm:table-cell">Date</th>
+                      <th className="px-4 py-3 sm:px-6 font-semibold">Student</th>
+                      <th className="hidden px-4 py-3 sm:px-6 font-semibold md:table-cell">USN</th>
+                      <th className="hidden px-4 py-3 sm:px-6 font-semibold sm:table-cell">Type</th>
+                      <th className="px-4 py-3 sm:px-6 font-semibold">Amount</th>
+                      <th className="px-4 py-3 sm:px-6 font-semibold">Status</th>
+                      <th className="hidden px-4 py-3 sm:px-6 font-semibold sm:table-cell">Date</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {recentPayments.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="px-6 py-10 text-center text-sm text-gray-500">
+                        <td colSpan={6} className="px-4 py-10 text-center text-sm text-gray-500 sm:px-6">
                           No payments recorded yet.
                         </td>
                       </tr>
                     ) : (
                       recentPayments.map((payment) => (
                         <tr key={payment.id}>
-                          <td className="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
+                          <td className="whitespace-nowrap px-4 py-4 sm:px-6 font-medium text-gray-900">
                             {payment.studentName}
                           </td>
-                          <td className="hidden whitespace-nowrap px-6 py-4 text-gray-500 md:table-cell">
+                          <td className="hidden whitespace-nowrap px-4 py-4 sm:px-6 text-gray-500 md:table-cell">
                             {payment.studentNumber}
                           </td>
-                          <td className="hidden whitespace-nowrap px-6 py-4 text-gray-500 sm:table-cell">
+                          <td className="hidden whitespace-nowrap px-4 py-4 sm:px-6 text-gray-500 sm:table-cell">
                             {payment.paymentType}
                           </td>
-                          <td className="whitespace-nowrap px-6 py-4 font-semibold text-gray-900">
+                          <td className="whitespace-nowrap px-4 py-4 sm:px-6 font-semibold text-gray-900">
                             {formatCurrency(payment.amount)}
                           </td>
-                          <td className="whitespace-nowrap px-6 py-4">
+                          <td className="whitespace-nowrap px-4 py-4 sm:px-6">
                             <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusBadge(payment.status)}`}>
                               {payment.status}
                             </span>
                           </td>
-                          <td className="hidden whitespace-nowrap px-6 py-4 text-gray-500 sm:table-cell">
+                          <td className="hidden whitespace-nowrap px-4 py-4 sm:px-6 text-gray-500 sm:table-cell">
                             {formatDate(payment.createdAt)}
                           </td>
                         </tr>
@@ -275,7 +275,7 @@ function AdminDashboardPage() {
 
           <aside>
             <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-              <div className="border-b border-gray-100 px-6 py-4">
+              <div className="border-b border-gray-100 px-4 py-4 sm:px-6">
                 <h2 className="text-lg font-bold text-gray-900">Quick Actions</h2>
               </div>
               <div className="divide-y divide-gray-100">
@@ -283,7 +283,7 @@ function AdminDashboardPage() {
                   <button
                     key={action.path}
                     onClick={() => navigate(action.path)}
-                    className="flex w-full items-center gap-3 px-6 py-4 text-left hover:bg-gray-50"
+                    className="flex w-full items-center gap-3 px-4 py-4 sm:px-6 text-left hover:bg-gray-50"
                   >
                     <svg className="h-5 w-5 shrink-0 text-[#14225A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       {action.icon}

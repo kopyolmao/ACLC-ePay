@@ -183,7 +183,7 @@ for (const [ctx, routes] of [[studentCtx, studentRoutes], [adminCtx, adminRoutes
   await page.waitForTimeout(300);
 
   // Quick view first row
-  const quick = page.locator('button[title="Quick View"]').first();
+  const quick = page.locator('tbody button[title="Quick View"]').first();
   if (await quick.count()) {
     await quick.click();
     await page.waitForTimeout(500);

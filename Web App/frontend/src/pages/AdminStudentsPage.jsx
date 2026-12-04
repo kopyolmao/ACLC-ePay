@@ -611,7 +611,61 @@ function AdminStudentsPage() {
               <div className="text-gray-700 text-xl font-bold">No students found</div>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              <div className="divide-y divide-gray-100 md:hidden">
+                {currentStudents.map((student) => (
+                  <div key={student.id} className="p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#14225A] text-sm font-bold text-white">
+                        {student.fullName?.charAt(0)}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-gray-900">{student.fullName}</p>
+                        <p className="text-xs text-gray-500">USN: {student.studentNumber}</p>
+                      </div>
+                      <p className="text-sm font-bold text-emerald-600">₱{formatAmount(student.totalPaid)}</p>
+                    </div>
+                    <p className="mt-2 text-xs text-gray-500">
+                      {student.course || 'Not set'} · {student.yearLevel || 'Not set'}
+                    </p>
+                    <p className="mt-1 text-xs text-gray-500">
+                      {student.tuitionRecords || 0} tuition record{student.tuitionRecords === 1 ? '' : 's'} · {student.paidPayments || 0} paid payment{student.paidPayments === 1 ? '' : 's'}
+                    </p>
+                    <div className="mt-3 flex items-center gap-2">
+                      <button
+                        onClick={() => navigate(`/admin/students/${student.id}/history`)}
+                        className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                        title="View Complete History"
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </button>
+                      <button
+                        onClick={() => openStudentModal(student)}
+                        className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                        title="Quick View"
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      </button>
+                      <button
+                        onClick={() => openEditModal(student)}
+                        className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                        title="Edit Student"
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
               <table className="min-w-full divide-y divide-gray-100">
                 <thead className="border-b border-gray-100">
                   <tr>
@@ -690,7 +744,8 @@ function AdminStudentsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
         </div>
 

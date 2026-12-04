@@ -63,8 +63,8 @@ function PaymentHistoryPage() {
 
   const getStatusBadge = (status) => {
     const badges = {
-      Success: 'bg-green-100 text-green-800',
-      Pending: 'bg-yellow-100 text-yellow-800',
+      Success: 'bg-emerald-100 text-emerald-800',
+      Pending: 'bg-amber-100 text-amber-800',
       Failed: 'bg-red-100 text-red-800'
     };
     return badges[status] || 'bg-gray-100 text-gray-800';
@@ -150,23 +150,23 @@ function PaymentHistoryPage() {
   const prevPage = () => setCurrentPage(prev => Math.max(prev - 1, 1));
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-full">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 backdrop-blur-lg bg-opacity-90 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto pl-16 pr-4 sm:pr-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Payment History</h1>
-              <p className="text-sm text-gray-600">View all your transactions</p>
+              <h1 className="text-2xl font-bold text-gray-900">Payment History</h1>
+              <p className="text-sm text-gray-500">View all your transactions</p>
             </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Compact summary */}
-        <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 mb-6">
-          <div className="grid grid-cols-3 gap-4">
+        <section className="bg-white rounded-2xl border border-gray-200 p-5 mb-6">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Payments</p>
               <p className="mt-1 text-2xl font-bold text-gray-900">{payments.length}</p>
@@ -175,7 +175,7 @@ function PaymentHistoryPage() {
               <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Paid</p>
               <p className="mt-1 text-2xl font-bold text-green-600">{formatCurrency(totalPaid)}</p>
             </div>
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Pending Amount</p>
               <p className="mt-1 text-2xl font-bold text-yellow-600">{formatCurrency(totalPending)}</p>
             </div>
@@ -183,11 +183,11 @@ function PaymentHistoryPage() {
         </section>
 
         {/* Payments Table */}
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
           {loading ? (
             <div className="p-16 text-center">
-              <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
-              <div className="text-gray-600 font-semibold">Loading payment history...</div>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-[#14225A] mx-auto mb-4"></div>
+              <div className="text-sm font-semibold text-gray-500">Loading payment history...</div>
             </div>
           ) : error ? (
             <div className="p-16 text-center">
@@ -209,86 +209,125 @@ function PaymentHistoryPage() {
               <p className="text-gray-600 mb-6">You haven't made any payments yet</p>
               <button
                 onClick={() => navigate('/balance')}
-                className="px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-300 font-semibold shadow-lg"
+                className="px-6 py-3 bg-[#14225A] text-white rounded-xl hover:bg-[#0F1B47] transition-colors font-semibold"
               >
                 View My Balance
               </button>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gradient-to-r from-blue-50 to-indigo-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {currentPayments.map((payment) => (
-                    <tr key={payment.id} className="hover:bg-blue-50 transition-colors duration-150">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {formatDate(payment.createdAt)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        {payment.paymentType}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-500">
-                        {formatPaymentDescription(payment.description) || '-'}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
-                        {formatCurrency(payment.amount)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusBadge(payment.status)}`}>
-                          {payment.status}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        <div className="flex items-center space-x-2">
+            <>
+              <div className="divide-y divide-gray-100 md:hidden">
+                {currentPayments.map((payment) => (
+                  <div key={payment.id} className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-semibold text-gray-900">{formatDate(payment.createdAt)}</p>
+                        <p className="text-xs text-gray-500">{payment.paymentType}</p>
+                      </div>
+                      <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusBadge(payment.status)}`}>
+                        {payment.status}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm text-gray-600">{formatPaymentDescription(payment.description) || '-'}</p>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-lg font-bold text-gray-900">{formatCurrency(payment.amount)}</p>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          onClick={() => openPaymentModal(payment)}
+                          className="text-sm font-semibold text-[#14225A] hover:underline"
+                        >
+                          {payment.status === 'Success' ? 'View Receipt' : 'View Details'}
+                        </button>
+                        {payment.status === 'Success' && (
                           <button
-                            onClick={() => openPaymentModal(payment)}
-                            className="text-blue-600 hover:text-blue-900 font-medium transition-colors duration-200"
+                            onClick={() => downloadReceipt(payment.id)}
+                            className="text-sm font-semibold text-emerald-600 hover:underline"
+                            title="Download Receipt"
                           >
-                            {payment.status === 'Success' ? 'View Receipt' : 'View Details'}
+                            Download PDF
                           </button>
-                          {payment.status === 'Success' && (
-                            <button
-                              onClick={() => downloadReceipt(payment.id)}
-                              className="text-green-600 hover:text-green-900 font-medium transition-colors duration-200 flex items-center space-x-1"
-                              title="Download Receipt"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                              </svg>
-                              <span>Download PDF</span>
-                            </button>
-                          )}
-                        </div>
-                      </td>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
+                <table className="min-w-full divide-y divide-gray-100">
+                  <thead className="border-b border-gray-100">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Date</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Type</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Description</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Amount</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {currentPayments.map((payment) => (
+                      <tr key={payment.id} className="hover:bg-gray-50 transition-colors duration-150">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {formatDate(payment.createdAt)}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          {payment.paymentType}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-500">
+                          {formatPaymentDescription(payment.description) || '-'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
+                          {formatCurrency(payment.amount)}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`px-2.5 py-1 inline-flex text-xs font-semibold rounded-full ${getStatusBadge(payment.status)}`}>
+                            {payment.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                          <div className="flex items-center gap-3">
+                            <button
+                              onClick={() => openPaymentModal(payment)}
+                              className="font-semibold text-[#14225A] hover:underline"
+                            >
+                              {payment.status === 'Success' ? 'View Receipt' : 'View Details'}
+                            </button>
+                            {payment.status === 'Success' && (
+                              <button
+                                onClick={() => downloadReceipt(payment.id)}
+                                className="font-semibold text-emerald-600 hover:underline flex items-center gap-1"
+                                title="Download Receipt"
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Download PDF
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
 
         {/* Pagination */}
         {!loading && payments.length > 0 && (
-          <div className="bg-white rounded-2xl shadow-lg p-6 mt-6">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-700">
-                Showing <span className="font-semibold">{indexOfFirstItem + 1}</span> to <span className="font-semibold">{Math.min(indexOfLastItem, payments.length)}</span> of <span className="font-semibold">{payments.length}</span> payments
+          <div className="bg-white rounded-2xl border border-gray-200 p-4 mt-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="text-sm text-gray-600">
+                Showing <span className="font-semibold text-gray-900">{indexOfFirstItem + 1}</span> to <span className="font-semibold text-gray-900">{Math.min(indexOfLastItem, payments.length)}</span> of <span className="font-semibold text-gray-900">{payments.length}</span> payments
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={prevPage}
                   disabled={currentPage === 1}
-                  className="px-4 py-2 border-2 border-gray-300 rounded-xl hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 font-medium"
+                  className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Previous
                 </button>
@@ -304,10 +343,10 @@ function PaymentHistoryPage() {
                         <button
                           key={pageNumber}
                           onClick={() => paginate(pageNumber)}
-                          className={`px-4 py-2 rounded-xl font-medium transition-all duration-300 ${
+                          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
                             currentPage === pageNumber
-                              ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg'
-                              : 'border-2 border-gray-300 hover:bg-gray-50'
+                              ? 'bg-[#14225A] text-white'
+                              : 'border border-gray-300 hover:bg-gray-50'
                           }`}
                         >
                           {pageNumber}
@@ -325,7 +364,7 @@ function PaymentHistoryPage() {
                 <button
                   onClick={nextPage}
                   disabled={currentPage === totalPages}
-                  className="px-4 py-2 border-2 border-gray-300 rounded-xl hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 font-medium"
+                  className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Next
                 </button>
@@ -339,7 +378,7 @@ function PaymentHistoryPage() {
       {showModal && selectedPayment && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={closeModal}>
           <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 rounded-t-2xl">
+            <div className="bg-[#14225A] text-white p-6 rounded-t-2xl">
               <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-bold">Payment Details</h2>
                 <button onClick={closeModal} className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-2 transition-all duration-200">
@@ -362,9 +401,9 @@ function PaymentHistoryPage() {
                   </span>
                 </div>
               </div>
-              <div className="bg-purple-50 p-4 rounded-xl border-2 border-purple-200">
+              <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Amount</p>
-                <p className="text-3xl font-bold text-purple-600">{formatCurrency(selectedPayment.amount)}</p>
+                <p className="text-3xl font-bold text-[#14225A]">{formatCurrency(selectedPayment.amount)}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-1">Payment Type</p>
@@ -397,7 +436,7 @@ function PaymentHistoryPage() {
               {selectedPayment.status === 'Pending' && (
                 <button
                   onClick={() => refreshPaymentStatus(selectedPayment.id)}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 flex items-center space-x-2"
+                  className="px-5 py-2.5 bg-[#14225A] text-white rounded-xl hover:bg-[#0F1B47] transition-colors flex items-center gap-2 font-semibold"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />

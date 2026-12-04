@@ -326,8 +326,8 @@ export default function AdminFeesPage() {
 
   const getStatusColor = (status) => {
     switch (status.toLowerCase()) {
-      case 'paid': return 'bg-green-100 text-green-800';
-      case 'partial': return 'bg-yellow-100 text-yellow-800';
+      case 'paid': return 'bg-emerald-100 text-emerald-800';
+      case 'partial': return 'bg-amber-100 text-amber-800';
       case 'unpaid': return 'bg-red-100 text-red-800';
       default: return 'bg-gray-100 text-gray-800';
     }
@@ -518,7 +518,55 @@ export default function AdminFeesPage() {
         </div>
         {/* Fees Table */}
         <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="divide-y divide-gray-100 md:hidden">
+            {filteredFees.length === 0 ? (
+              <p className="px-6 py-10 text-center text-sm text-gray-500">No fees created yet.</p>
+            ) : (
+              paginatedFees.map((fee) => (
+                <div key={fee.id} className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-gray-900">{fee.studentName}</p>
+                      <p className="text-xs text-gray-500">{fee.feeType} · {fee.semester}</p>
+                    </div>
+                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusColor(fee.status)}`}>
+                      {fee.status}
+                    </span>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                    <div>
+                      <dt className="text-xs text-gray-500">Total</dt>
+                      <dd className="font-semibold text-gray-900">₱{formatAmount(fee.totalAmount)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-gray-500">Balance</dt>
+                      <dd className="font-semibold text-orange-600">₱{formatAmount(fee.balance)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-gray-500">Paid</dt>
+                      <dd className="font-semibold text-emerald-600">₱{formatAmount(fee.paidAmount)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-gray-500">Due</dt>
+                      <dd className="text-gray-900">{new Date(fee.dueDate).toLocaleDateString()}</dd>
+                    </div>
+                  </dl>
+                  <button
+                    onClick={() => handleViewFee(fee)}
+                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#14225A] hover:underline"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    View details
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden overflow-x-auto md:block">
             <table className="min-w-full divide-y divide-gray-100">
               <thead className="border-b border-gray-100">
                 <tr>

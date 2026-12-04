@@ -19,7 +19,7 @@ function StudentPaymentHistoryPage() {
   const fetchStudentData = async () => {
     try {
       const token = localStorage.getItem('token');
-      
+
       // Fetch student details
       const studentsResponse = await axios.get('http://localhost:5000/api/students', {
         headers: { Authorization: `Bearer ${token}` }
@@ -35,17 +35,14 @@ function StudentPaymentHistoryPage() {
       setPayments(studentPayments);
 
       // Fetch student fees
-      console.log('[StudentHistory] Fetching fees for student ID:', studentId);
       const feesResponse = await axios.get(`http://localhost:5000/api/fees/student/${studentId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      console.log('[StudentHistory] Fees response:', feesResponse.data);
       setFees(feesResponse.data);
 
       setLoading(false);
     } catch (error) {
       console.error('[StudentHistory] Failed to fetch student data:', error);
-      console.error('[StudentHistory] Error details:', error.response?.data);
       setLoading(false);
     }
   };
@@ -58,27 +55,34 @@ function StudentPaymentHistoryPage() {
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleString('en-PH');
+    return new Date(dateString).toLocaleDateString('en-PH', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
   };
 
   const getStatusBadge = (status) => {
     const badges = {
-      Success: 'bg-green-100 text-green-800',
-      Pending: 'bg-yellow-100 text-yellow-800',
+      Success: 'bg-emerald-100 text-emerald-800',
+      Pending: 'bg-amber-100 text-amber-800',
       Failed: 'bg-red-100 text-red-800',
-      Paid: 'bg-green-100 text-green-800',
-      Partial: 'bg-yellow-100 text-yellow-800',
+      Paid: 'bg-emerald-100 text-emerald-800',
+      Partial: 'bg-amber-100 text-amber-800',
       Unpaid: 'bg-red-100 text-red-800'
     };
-    return badges[status] || 'bg-gray-100 text-gray-800';
+    return badges[status] || 'bg-gray-100 text-gray-700';
   };
+
+  const periodValue = (period) =>
+    period ? `${formatCurrency(period.amount)}${period.isPaid ? ' ✓' : ''}` : '-';
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="min-h-full flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
-          <div className="text-xl text-gray-600 font-semibold">Loading student data...</div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-[#14225A] mx-auto mb-4"></div>
+          <p className="text-sm font-semibold text-gray-500">Loading student data...</p>
         </div>
       </div>
     );
@@ -86,10 +90,13 @@ function StudentPaymentHistoryPage() {
 
   if (!student) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="min-h-full flex items-center justify-center px-4">
         <div className="text-center">
-          <p className="text-xl text-gray-600">Student not found</p>
-          <button onClick={() => navigate('/admin/students')} className="mt-4 px-6 py-2 bg-blue-600 text-white rounded-xl">
+          <p className="text-lg font-semibold text-gray-900">Student not found</p>
+          <button
+            onClick={() => navigate('/admin/students')}
+            className="mt-4 px-4 py-2 bg-[#14225A] text-white rounded-xl text-sm font-semibold hover:bg-[#0F1B47]"
+          >
             Back to Students
           </button>
         </div>
@@ -101,237 +108,233 @@ function StudentPaymentHistoryPage() {
   const totalPaid = successfulPayments.reduce((sum, p) => sum + p.amount, 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
-              Student Payment History
-            </h1>
-            <p className="text-gray-600">Complete payment and tuition records</p>
+    <div className="min-h-full">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto pl-16 pr-4 sm:pr-6 lg:px-8 py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Student Payment History</h1>
+              <p className="text-sm text-gray-500">Complete payment and tuition records</p>
+            </div>
+            <button
+              onClick={() => navigate('/admin/students')}
+              className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+              Back to Students
+            </button>
           </div>
-          <button
-            onClick={() => navigate('/admin/students')}
-            className="px-6 py-3 bg-white text-gray-700 border-2 border-gray-300 rounded-xl hover:border-blue-500 hover:text-blue-600 transition-all duration-300 font-semibold shadow-md flex items-center gap-2"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Back to Students
-          </button>
         </div>
+      </header>
 
-        {/* Student Info Card */}
-        <div className="bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 rounded-3xl shadow-2xl p-8 mb-8 text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-32 -mt-32"></div>
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-white opacity-5 rounded-full -ml-24 -mb-24"></div>
-          <div className="relative z-10">
-            <div className="flex items-start gap-6 mb-6">
-              <div className="bg-white bg-opacity-20 backdrop-blur-lg rounded-2xl w-24 h-24 flex items-center justify-center text-5xl font-bold shadow-lg">
-                {student.fullName?.charAt(0)}
-              </div>
-              <div className="flex-1">
-                <div className="grid grid-cols-2 gap-6">
-                  <div>
-                    <p className="text-blue-100 text-sm mb-1">USN</p>
-                    <p className="text-2xl font-bold">{student.studentNumber}</p>
-                  </div>
-                  <div>
-                    <p className="text-blue-100 text-sm mb-1">Name</p>
-                    <p className="text-2xl font-bold">{student.fullName}</p>
-                  </div>
-                  <div>
-                    <p className="text-blue-100 text-sm mb-1">Course</p>
-                    <p className="text-lg font-semibold">{student.course || 'Not set'}</p>
-                  </div>
-                  <div>
-                    <p className="text-blue-100 text-sm mb-1">Year Level</p>
-                    <p className="text-lg font-semibold">{student.yearLevel || 'Not set'}</p>
-                  </div>
-                  <div>
-                    <p className="text-blue-100 text-sm mb-1">Address</p>
-                    <p className="text-lg">{student.address || 'Not set'}</p>
-                  </div>
-                </div>
-              </div>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* Student info */}
+        <section className="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
+          <div className="flex items-center gap-4">
+            <div className="h-14 w-14 shrink-0 rounded-2xl bg-[#14225A] text-white flex items-center justify-center text-2xl font-bold">
+              {student.fullName?.charAt(0)}
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold text-gray-900 truncate">{student.fullName}</h2>
+              <p className="text-sm text-gray-500">{student.studentNumber}</p>
             </div>
           </div>
-        </div>
+          <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-gray-100 pt-4">
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Course</dt>
+              <dd className="mt-1 text-sm font-semibold text-gray-900">{student.course || 'Not set'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Year Level</dt>
+              <dd className="mt-1 text-sm font-semibold text-gray-900">{student.yearLevel || 'Not set'}</dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Address</dt>
+              <dd className="mt-1 text-sm font-semibold text-gray-900">{student.address || 'Not set'}</dd>
+            </div>
+          </dl>
+        </section>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500">
-            <p className="text-sm font-medium text-gray-600 mb-1">Total Payments</p>
-            <p className="text-3xl font-bold text-gray-900">{payments.length}</p>
-          </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500">
-            <p className="text-sm font-medium text-gray-600 mb-1">Successful Payments</p>
-            <p className="text-3xl font-bold text-green-600">{successfulPayments.length}</p>
-          </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-purple-500">
-            <p className="text-sm font-medium text-gray-600 mb-1">Total Amount Paid</p>
-            <p className="text-2xl font-bold text-purple-600">{formatCurrency(totalPaid)}</p>
-          </div>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-orange-500">
-            <p className="text-sm font-medium text-gray-600 mb-1">Tuition Records</p>
-            <p className="text-3xl font-bold text-orange-600">{fees.length}</p>
-          </div>
-        </div>
+        {/* Summary band */}
+        <section className="mb-6 overflow-hidden rounded-2xl border border-gray-200 bg-gray-100">
+          <dl className="grid grid-cols-2 gap-px lg:grid-cols-4">
+            <div className="bg-white px-6 py-5">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Payments</dt>
+              <dd className="mt-1 text-2xl font-bold text-gray-900">{payments.length}</dd>
+            </div>
+            <div className="bg-white px-6 py-5">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Successful</dt>
+              <dd className="mt-1 text-2xl font-bold text-emerald-600">{successfulPayments.length}</dd>
+            </div>
+            <div className="bg-white px-6 py-5">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Paid</dt>
+              <dd className="mt-1 text-2xl font-bold text-gray-900">{formatCurrency(totalPaid)}</dd>
+            </div>
+            <div className="bg-white px-6 py-5">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Tuition Records</dt>
+              <dd className="mt-1 text-2xl font-bold text-gray-900">{fees.length}</dd>
+            </div>
+          </dl>
+        </section>
 
-        {/* Payment History */}
-        <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-            <svg className="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            Payment History
-          </h2>
+        {/* Payment history */}
+        <section className="bg-white rounded-2xl border border-gray-200 mb-6">
+          <div className="border-b border-gray-100 px-6 py-4">
+            <h2 className="text-lg font-bold text-gray-900">Payment History</h2>
+          </div>
           {payments.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="bg-gray-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <p className="text-gray-600 text-lg">No payment records found for this student.</p>
-            </div>
+            <p className="px-6 py-10 text-center text-sm text-gray-500">No payment records found for this student.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {payments.map((payment) => (
-                    <tr key={payment.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {formatDate(payment.createdAt)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        {payment.paymentType}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-600">
-                        {formatPaymentDescription(payment.description) || '-'}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
-                        {formatCurrency(payment.amount)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadge(payment.status)}`}>
-                          {payment.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+            <>
+              <div className="divide-y divide-gray-100 md:hidden">
+                {payments.map((payment) => (
+                  <div key={payment.id} className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-semibold text-gray-900">{formatDate(payment.createdAt)}</p>
+                        <p className="text-xs text-gray-500">{payment.paymentType}</p>
+                      </div>
+                      <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusBadge(payment.status)}`}>
+                        {payment.status}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm text-gray-600">{formatPaymentDescription(payment.description) || '-'}</p>
+                    <p className="mt-2 text-lg font-bold text-gray-900">{formatCurrency(payment.amount)}</p>
+                  </div>
+                ))}
+              </div>
 
-        {/* Tuition Fee Records */}
-        <div className="bg-white rounded-2xl shadow-xl p-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-            <svg className="w-7 h-7 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            Tuition Fee Records
-          </h2>
-          {fees.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="bg-gray-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <p className="text-gray-600 text-lg">No tuition records found for this student.</p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Semester</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">School Year</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total Amount</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">PRELIM</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">MIDTERM</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">PREFINAL</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">FINAL</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {fees.map((fee) => {
-                    const prelim = fee.paymentPeriods?.find(p => p.periodName === 'Prelim');
-                    const midterm = fee.paymentPeriods?.find(p => p.periodName === 'Midterm');
-                    const prefinal = fee.paymentPeriods?.find(p => p.periodName === 'Prefinal');
-                    const final = fee.paymentPeriods?.find(p => p.periodName === 'Final');
-                    
-                    return (
-                      <tr key={fee.id} className="hover:bg-gray-50">
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                          {fee.feeType}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {fee.semester}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
-                          {formatCurrency(fee.totalAmount)}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {prelim ? (
-                            <span className={prelim.isPaid ? 'text-green-600 font-semibold' : ''}>
-                              {formatCurrency(prelim.amount)}
-                              {prelim.isPaid && ' ✓'}
-                            </span>
-                          ) : '-'}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {midterm ? (
-                            <span className={midterm.isPaid ? 'text-green-600 font-semibold' : ''}>
-                              {formatCurrency(midterm.amount)}
-                              {midterm.isPaid && ' ✓'}
-                            </span>
-                          ) : '-'}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {prefinal ? (
-                            <span className={prefinal.isPaid ? 'text-green-600 font-semibold' : ''}>
-                              {formatCurrency(prefinal.amount)}
-                              {prefinal.isPaid && ' ✓'}
-                            </span>
-                          ) : '-'}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {final ? (
-                            <span className={final.isPaid ? 'text-green-600 font-semibold' : ''}>
-                              {formatCurrency(final.amount)}
-                              {final.isPaid && ' ✓'}
-                            </span>
-                          ) : '-'}
-                        </td>
+              <div className="hidden overflow-x-auto md:block">
+                <table className="min-w-full divide-y divide-gray-100">
+                  <thead className="border-b border-gray-100">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Date</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Type</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Description</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Amount</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {payments.map((payment) => (
+                      <tr key={payment.id} className="hover:bg-gray-50">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{formatDate(payment.createdAt)}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{payment.paymentType}</td>
+                        <td className="px-6 py-4 text-sm text-gray-600">{formatPaymentDescription(payment.description) || '-'}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">{formatCurrency(payment.amount)}</td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadge(fee.status)}`}>
-                            {fee.status}
+                          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadge(payment.status)}`}>
+                            {payment.status}
                           </span>
                         </td>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
-        </div>
-      </div>
+        </section>
+
+        {/* Tuition records */}
+        <section className="bg-white rounded-2xl border border-gray-200">
+          <div className="border-b border-gray-100 px-6 py-4">
+            <h2 className="text-lg font-bold text-gray-900">Tuition Fee Records</h2>
+          </div>
+          {fees.length === 0 ? (
+            <p className="px-6 py-10 text-center text-sm text-gray-500">No tuition records found for this student.</p>
+          ) : (
+            <>
+              <div className="divide-y divide-gray-100 md:hidden">
+                {fees.map((fee) => {
+                  const prelim = fee.paymentPeriods?.find(p => p.periodName === 'Prelim');
+                  const midterm = fee.paymentPeriods?.find(p => p.periodName === 'Midterm');
+                  const prefinal = fee.paymentPeriods?.find(p => p.periodName === 'Prefinal');
+                  const final = fee.paymentPeriods?.find(p => p.periodName === 'Final');
+                  return (
+                    <div key={fee.id} className="p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-semibold text-gray-900">{fee.feeType}</p>
+                          <p className="text-xs text-gray-500">{fee.semester}</p>
+                        </div>
+                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusBadge(fee.status)}`}>
+                          {fee.status}
+                        </span>
+                      </div>
+                      <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                        <div>
+                          <dt className="text-xs text-gray-500">Total</dt>
+                          <dd className="font-semibold text-gray-900">{formatCurrency(fee.totalAmount)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-gray-500">Prelim</dt>
+                          <dd className="text-gray-900">{periodValue(prelim)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-gray-500">Midterm</dt>
+                          <dd className="text-gray-900">{periodValue(midterm)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-gray-500">Prefinal</dt>
+                          <dd className="text-gray-900">{periodValue(prefinal)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-gray-500">Final</dt>
+                          <dd className="text-gray-900">{periodValue(final)}</dd>
+                        </div>
+                      </dl>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
+                <table className="min-w-full divide-y divide-gray-100">
+                  <thead className="border-b border-gray-100">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Fee Type</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Semester</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Total</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Prelim</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Midterm</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Prefinal</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Final</th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {fees.map((fee) => {
+                      const prelim = fee.paymentPeriods?.find(p => p.periodName === 'Prelim');
+                      const midterm = fee.paymentPeriods?.find(p => p.periodName === 'Midterm');
+                      const prefinal = fee.paymentPeriods?.find(p => p.periodName === 'Prefinal');
+                      const final = fee.paymentPeriods?.find(p => p.periodName === 'Final');
+                      return (
+                        <tr key={fee.id} className="hover:bg-gray-50">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{fee.feeType}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{fee.semester}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">{formatCurrency(fee.totalAmount)}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{periodValue(prelim)}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{periodValue(midterm)}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{periodValue(prefinal)}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{periodValue(final)}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadge(fee.status)}`}>
+                              {fee.status}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </section>
+      </main>
     </div>
   );
 }
