@@ -19,6 +19,42 @@ public class StudentsController : ControllerBase
         _context = context;
     }
 
+    // ACLC Mandaue college programs. Keep in sync with the admin student form.
+    private static readonly string[] AllowedCourses =
+    {
+        "BS Information Technology",
+        "BS Computer Science",
+        "BS Business Administration",
+        "BS Hospitality Management",
+        "BS Accountancy"
+    };
+
+    private static readonly string[] AllowedYearLevels = { "1st Year", "2nd Year", "3rd Year", "4th Year" };
+
+    private static string? NormalizeCourse(string? course)
+    {
+        if (string.IsNullOrWhiteSpace(course)) return null;
+
+        var value = course.Trim();
+        var alias = value.ToUpperInvariant() switch
+        {
+            "BSIT" => "BS Information Technology",
+            "BSCS" => "BS Computer Science",
+            "BSBA" => "BS Business Administration",
+            "BSHM" => "BS Hospitality Management",
+            "BSA" => "BS Accountancy",
+            _ => value
+        };
+
+        return AllowedCourses.FirstOrDefault(c => c.Equals(alias, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string? NormalizeYearLevel(string? yearLevel)
+    {
+        if (string.IsNullOrWhiteSpace(yearLevel)) return null;
+        return AllowedYearLevels.FirstOrDefault(y => y.Equals(yearLevel.Trim(), StringComparison.OrdinalIgnoreCase));
+    }
+
     [HttpGet]
     public async Task<IActionResult> GetAllStudents(
         [FromQuery] string? search,
@@ -165,8 +201,13 @@ public class StudentsController : ControllerBase
             student.Address = dto.Address;
             if (userRole?.ToLower() == "admin")
             {
-                student.Course = dto.Course;
-                student.YearLevel = dto.YearLevel;
+                if (!string.IsNullOrWhiteSpace(dto.Course) && NormalizeCourse(dto.Course) == null)
+                    return BadRequest(new { message = "Select a valid ACLC Mandaue course." });
+                if (!string.IsNullOrWhiteSpace(dto.YearLevel) && NormalizeYearLevel(dto.YearLevel) == null)
+                    return BadRequest(new { message = "Select a valid year level (1st to 4th Year)." });
+
+                student.Course = NormalizeCourse(dto.Course);
+                student.YearLevel = NormalizeYearLevel(dto.YearLevel);
             }
 
             Console.WriteLine($"[UpdateStudent] Saving changes to database...");
@@ -267,6 +308,21 @@ public class StudentsController : ControllerBase
                     continue;
                 }
 
+                var course = NormalizeCourse(dto.Course);
+                var yearLevel = NormalizeYearLevel(dto.YearLevel);
+                if (!string.IsNullOrWhiteSpace(dto.Course) && course == null)
+                {
+                    skippedCount++;
+                    errors.Add($"Student {dto.StudentNumber}: invalid course");
+                    continue;
+                }
+                if (!string.IsNullOrWhiteSpace(dto.YearLevel) && yearLevel == null)
+                {
+                    skippedCount++;
+                    errors.Add($"Student {dto.StudentNumber}: invalid year level");
+                    continue;
+                }
+
                 var defaultPassword = "stud123";
                 var student = new ECashier.Models.Student
                 {
@@ -274,8 +330,8 @@ public class StudentsController : ControllerBase
                     FullName = dto.FullName,
                     Email = dto.Email,
                     Address = dto.Address,
-                    Course = dto.Course,
-                    YearLevel = dto.YearLevel,
+                    Course = course,
+                    YearLevel = yearLevel,
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword(defaultPassword),
                     Role = "Student",
                     MustChangePassword = true,

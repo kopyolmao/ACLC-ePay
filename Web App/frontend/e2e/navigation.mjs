@@ -79,7 +79,7 @@ await page.evaluate((t) => {
 await page.goto(`${BASE}/settings`, { waitUntil: 'networkidle' });
 await page.reload({ waitUntil: 'networkidle' });
 const settingsValues = await page.evaluate(() => [...document.querySelectorAll('input')].map((i) => i.value));
-check('settings survives refresh', settingsValues.includes('BSIT'));
+check('settings survives refresh', settingsValues.some((value) => /^BS/.test(value)));
 await page.goto(`${BASE}/payments/history`, { waitUntil: 'networkidle' });
 await page.reload({ waitUntil: 'networkidle' });
 const text = await page.locator('body').innerText();

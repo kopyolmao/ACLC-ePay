@@ -7,6 +7,31 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import { validateEmail, validateStudentNumber, validateName } from '../utils/validation';
 import { formatAmount } from '../utils/formatAmount';
 
+// ACLC Mandaue college programs. Keep in sync with the backend allow-list.
+const COURSE_OPTIONS = [
+  'BS Information Technology',
+  'BS Computer Science',
+  'BS Business Administration',
+  'BS Hospitality Management',
+  'BS Accountancy'
+];
+const COURSE_ALIASES = {
+  BSIT: 'BS Information Technology',
+  BSCS: 'BS Computer Science',
+  BSBA: 'BS Business Administration',
+  BSHM: 'BS Hospitality Management',
+  BSA: 'BS Accountancy'
+};
+const YEAR_LEVEL_OPTIONS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
+
+const normalizeCourse = (value) => {
+  if (!value) return '';
+  const trimmed = value.trim();
+  return COURSE_OPTIONS.includes(trimmed)
+    ? trimmed
+    : COURSE_ALIASES[trimmed.toUpperCase()] || '';
+};
+
 function AdminStudentsPage() {
   const navigate = useNavigate();
   const user = authService.getCurrentUser();
@@ -115,8 +140,8 @@ function AdminStudentsPage() {
       fullName: student.fullName,
       email: student.email,
       address: student.address || '',
-      course: student.course || '',
-      yearLevel: student.yearLevel || ''
+      course: normalizeCourse(student.course),
+      yearLevel: YEAR_LEVEL_OPTIONS.includes(student.yearLevel) ? student.yearLevel : ''
     });
     setShowEditModal(true);
   };
@@ -1004,23 +1029,31 @@ function AdminStudentsPage() {
                   <div className="grid grid-cols-2 gap-6">
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-2">Course</label>
-                      <input
-                        type="text"
+                      <select
                         value={editForm.course}
                         onChange={(e) => setEditForm({...editForm, course: e.target.value})}
-                        placeholder="e.g., BSIT, BSCS, BSBA"
                         className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] focus:bg-white outline-none transition-all duration-200"
-                      />
+                        required
+                      >
+                        <option value="">Select course</option>
+                        {COURSE_OPTIONS.map((course) => (
+                          <option key={course} value={course}>{course}</option>
+                        ))}
+                      </select>
                     </div>
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-2">Year Level</label>
-                      <input
-                        type="text"
+                      <select
                         value={editForm.yearLevel}
                         onChange={(e) => setEditForm({...editForm, yearLevel: e.target.value})}
-                        placeholder="e.g., 1st Year, 2nd Year"
                         className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] focus:bg-white outline-none transition-all duration-200"
-                      />
+                        required
+                      >
+                        <option value="">Select year level</option>
+                        {YEAR_LEVEL_OPTIONS.map((yearLevel) => (
+                          <option key={yearLevel} value={yearLevel}>{yearLevel}</option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                 </div>
@@ -1326,23 +1359,31 @@ function AdminStudentsPage() {
                   <div className="grid grid-cols-2 gap-6">
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-2">Course</label>
-                      <input
-                        type="text"
+                      <select
                         value={addForm.course}
                         onChange={(e) => setAddForm({...addForm, course: e.target.value})}
-                        placeholder="e.g., BS Information Technology"
                         className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] focus:bg-white outline-none transition-all duration-200"
-                      />
+                        required
+                      >
+                        <option value="">Select course</option>
+                        {COURSE_OPTIONS.map((course) => (
+                          <option key={course} value={course}>{course}</option>
+                        ))}
+                      </select>
                     </div>
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-2">Year Level</label>
-                      <input
-                        type="text"
+                      <select
                         value={addForm.yearLevel}
                         onChange={(e) => setAddForm({...addForm, yearLevel: e.target.value})}
-                        placeholder="e.g., 1st Year, 2nd Year"
                         className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#14225A]/20 focus:border-[#14225A] focus:bg-white outline-none transition-all duration-200"
-                      />
+                        required
+                      >
+                        <option value="">Select year level</option>
+                        {YEAR_LEVEL_OPTIONS.map((yearLevel) => (
+                          <option key={yearLevel} value={yearLevel}>{yearLevel}</option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                 </div>
