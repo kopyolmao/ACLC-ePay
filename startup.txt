@@ -1,3 +1,5 @@
 Start commands for later (two terminals):
 cd "Web App/backend"; $env:DOTNET_ROLL_FORWARD='Major'; dotnet run
 cd "Web App/frontend"; npm run dev
+
+Or double-click Start-ECashier.bat at the repository root (checks prerequisites, installs packages, starts both, opens the browser).
