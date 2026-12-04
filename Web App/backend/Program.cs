@@ -159,6 +159,9 @@ using (var scope = app.Services.CreateScope())
     // before querying or seeding accounts.
     await db.Database.MigrateAsync();
 
+    // Collapse the old "Abandoned" status into Failed so only Pending/Success/Failed remain.
+    await db.Database.ExecuteSqlRawAsync("UPDATE Payments SET Status = N'Failed' WHERE Status = N'Abandoned'");
+
     var adminEmail = "admin@ecashier.com";
     var admin = await db.Students.FirstOrDefaultAsync(s =>
         s.Email == adminEmail || s.StudentNumber == "ADMIN001");

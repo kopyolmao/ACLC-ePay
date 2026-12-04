@@ -67,7 +67,7 @@
 - **Do not complete a live PayMongo checkout** unless test keys are confirmed working. Stop at the confirmation screen; use the existing successful payment for the receipt demo.
 - **Fee Management has no edit/delete.** The API does not support it. Use the eye icon for details; do not promise editing.
 - **Do not refresh the Make Payment page.** The selected fee is passed in navigation state; a refresh returns to My Balance.
-- **Do not wait for an abandoned payment.** The cleanup job runs every five minutes and marks stale pending payments `Abandoned`; they are visible under All but do not have their own stat card.
+- **Do not wait for a stale payment.** The cleanup job runs every five minutes and marks stale pending payments `Failed`; they show under the Failed filter.
 
 ## Panelist Q&A — prepared answers
 

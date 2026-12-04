@@ -262,7 +262,7 @@ public class PaymentsController : ControllerBase
         if (payment == null)
             return NotFound(new { message = "Payment not found" });
 
-        var allowedStatuses = new[] { "Pending", "Success", "Failed", "Abandoned" };
+        var allowedStatuses = new[] { "Pending", "Success", "Failed" };
         var nextStatus = allowedStatuses.FirstOrDefault(s => s.Equals(dto.Status, StringComparison.OrdinalIgnoreCase));
         if (nextStatus == null)
             return BadRequest(new { message = "Invalid payment status" });

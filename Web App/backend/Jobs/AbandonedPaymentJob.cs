@@ -21,16 +21,16 @@ public class AbandonedPaymentJob : IJob
 
         var cutoffTime = DateTime.UtcNow.AddMinutes(-5);
         
-        var abandonedPayments = await _context.Payments
+        var stalePayments = await _context.Payments
             .Where(p => p.Status == "Pending" && p.CreatedAt < cutoffTime)
             .ToListAsync();
 
-        _logger.LogInformation("Found {count} abandoned payments", abandonedPayments.Count);
+        _logger.LogInformation("Found {count} stale pending payments", stalePayments.Count);
 
-        foreach (var payment in abandonedPayments)
+        foreach (var payment in stalePayments)
         {
-            payment.Status = "Abandoned";
-            _logger.LogInformation("Payment {id} marked as Abandoned", payment.Id);
+            payment.Status = "Failed";
+            _logger.LogInformation("Payment {id} marked as Failed (stale pending)", payment.Id);
         }
 
         await _context.SaveChangesAsync();
